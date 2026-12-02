@@ -194,6 +194,8 @@ Textures are off (decision 0008).
 | Package | Version (date) | Licence | Evidence |
 |---|---|---|---|
 | @gltf-transform/core | 4.5.1 (2026-09-28) | MIT | Gate G7 (`test/spikes/g7-glb-contract.test.ts`): `NodeIO.readBinary` + `getBounds` measure a GLB from its vertices (a box with a lying min/max header still measures 1.2 m); refuses external buffers without fetching. Dev dependency until the model contract uses it in `src/`. Alternatives: our own GLB reader (trusts the header), three.js `GLTFLoader` (needs a DOM-like loader, used only as the test oracle). Risk: one dependency (`property-graph`) |
+| @pascal-app/mcp | 1.1.6 (2026-11-17) | MIT | Gate G8 (`test/spikes/g8-mcp.test.ts`): `createPascalMcpServer({ bridge: new SceneBridge() })` edits the editor's own `useScene` store (the live scene); a client places a real product with `apply_patch`, undoes it, gets a coded refusal; no fetch. Same version as core (one core copy checked). Dev dependency until step 3 wires it into the app |
+| @modelcontextprotocol/client | 2.4.0 (2026-10-23) | Apache-2.0 | The MCP SDK's client and `InMemoryTransport`, as Pascal's README names them for embedding; test-only (the scripted local calls of step 3) |
 | gltf-validator | 2.0.0-dev.3.10 (2024-10-22) | Apache-2.0 | Gate G7: the Khronos reference validator (Dart compiled to JS, no network unless an external-resource function is given) names `ACCESSOR_MIN_MISMATCH`/`MAX` on the lying box and errors on glTF 1.0. Dev dependency until used in `src/`. Risk: a "dev" version tag, but it is the one Khronos publishes; no type declarations |
 
 ## Spiked before adoption (Pascal editor)
