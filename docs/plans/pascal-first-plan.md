@@ -1,7 +1,7 @@
 # Plan: Pascal-First View-3D
 
 **Status:** accepted 2026-12-02 (`../decisions/0009-pascal-first-architecture.md`). Replaces the
-remaining parts of `M2-M4-plan.md` (Milestones 2 and 3 are done; its section 3 "outputs" is
+remaining parts of the former Milestone 2-4 plan (in git history) (Milestones 2 and 3 are done; its section 3 "outputs" is
 redone here as step 6). Work on one branch, small coherent commits, test first, CI green on Ubuntu
 and Windows after every step.
 

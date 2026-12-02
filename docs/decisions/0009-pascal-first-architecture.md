@@ -1,6 +1,6 @@
 # 0009 Pascal-First architecture
 
-**Status:** accepted (owner, 2026-12-02). **Supersedes** `0004` (build versus buy), the
+**Status:** accepted (owner, 2026-12-02). **Supersedes** `0004` (build versus buy; removed, in git history), the
 "integer-micrometre design document" of `0001` and principle 3 of `0008`, and phases 3 to 5 of
 `0008`. `0003` (rule-based layout), `0005`, `0006` and `0007` (local Electron app) stand.
 Plan: `../plans/pascal-first-plan.md`.

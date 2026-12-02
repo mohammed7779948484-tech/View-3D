@@ -87,6 +87,6 @@ subagent; ponytail must never remove validation, tests or the accuracy rules.
 - `docs/decisions/` why the key choices were made (short records)
 - `docs/STACK.md` every dependency, with alternatives
 - `docs/NOTES.md` running log, planning numbers with sources, open questions for the owner
-- `docs/plans/pascal-first-plan.md` the current plan (`M2-M4-plan.md` is history)
+- `docs/plans/pascal-first-plan.md` the current plan
 - `docs/UPGRADING_PASCAL.md` how to move Pascal to a new version
 - `snapshots/README.md` the layout gallery

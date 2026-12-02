@@ -64,19 +64,6 @@ Running log and decisions. Checkpointed after every step so work survives a rest
   display stand, Dip and cigarettes rack.
 - No "tower" category exists on the site today.
 
-### Auto-layout: what is and is not in V1 (superseded by `decisions/0003-rule-based-layout-engine.md`)
-- Counter candidates are parallel to a wall with staff space behind. A counter standing free in
-  the room (island cash wrap) is not tried.
-- Showcases go in one line with the counter; an L-shaped counter line is not tried.
-- Gondola rows follow one direction per option, taken from the entrance wall. Rows are packed on
-  a 100 mm grid, then centred.
-- No random search: every option is the result of fixed rules, so it can be explained.
-- The planned "local improvement pass" is the row centring only. Swapping or re-ordering fixtures
-  to squeeze more in is not implemented; the over-full report says what did not fit instead.
-- Score weights (`SCORE_WEIGHTS`), decided 2026-11-12 (M3 issue 10g, question 15): 30 placed, 12
-  counter near entrance, 8 counter facing, 10 showcases near counter, 10 gondolas in rows, 15 even
-  use of the floor, 15 open entrance. Before: 45/12/8/10/10/10/5.
-
 ## Open questions for the owner
 1. Wood gondola ("Gondola wood 4 feet"): what is the OUTER width? The site gives only the inside
    width (48 in), so it cannot be placed.
@@ -84,7 +71,6 @@ Running log and decisions. Checkpointed after every step so work survives a rest
 3. Cigarette display stand, dip rack, "Showcase 6 feet": no sizes on the site.
 4. Clearances per product (front, back, side) are not specified; planning aisles are used.
 5. Prices are website prices, unverified.
-6. Score weights: tune with the owner on the gallery (M3 issue 10g).
 7. Which iPhone scan app to use (RoomTrace or another); its export becomes a test fixture.
 8. Capture thresholds, our own first guess until you confirm them (`src/rules/config.ts`):
    closure tolerance 10 mm; diagonal tolerance 20 mm; wall shorter than 100 mm or longer than
@@ -99,58 +85,6 @@ Running log and decisions. Checkpointed after every step so work survives a rest
     a window more than 200 mm from every wall is left out; wall heights within 10 mm of the ceiling agree.
 12. RoomTrace axes: the scan is read as seen from above (x right, y up). Please compare the imported
     plan of the sample shop with the real shop once: if it is mirrored, the adapter flips it for good.
-
-13. M3 10c (swap-and-relocate pass) is parked. Measured: every test shop already places everything it
-    can; in the over-full 4 x 5 m shop no extra tower or wall shelf fits along any wall of any option
-    (brute force, every 50 mm, all rules). A relocation pass would only show a gain on a shop built to
-    trap the engine. Recommended: wait until one of your real shops shows the engine leaving out
-    something a person could fit; that shop becomes the test. Or say "build it now" and a constructed
-    case is used.
-
-14. M3 10f: which of your products are served from the back (staff stand behind them, e.g. rear
-    sliding doors)? The app now supports it: such a product needs 915 mm of staff space behind it and
-    is never put with its back to a wall. No real product has it set; you set it yourself in the
-    catalog ("Served from: The back"), or tell me and I set it. The website text does not say which
-    ones open from the back. Candidates (every showcase in the catalog):
-    - 6FT EXTRA VIEW SHOWCASE (`nhf-6ft-extra-view-showcase`, anywhere on the floor; the M3 plan
-      says it has rear sliding doors, so it is most likely "back": please confirm)
-    - 4 FT FULL VIEW LED lights Showcase (`nhf-6ft-full-view-led-lights-showcase`, anywhere on the floor)
-    - Showcase 6 feet (`nhf-s`, anywhere on the floor; size still unknown)
-    - Stand showcases (`nhf-s-1`, against a wall: if served from the back it cannot stand on a wall)
-    Only a product placed "anywhere on the floor" can be served from the back: the catalog form offers
-    the choice only for those, and a project file with it on any other kind is refused. If Stand
-    showcases opens from the back, its placement must change to "anywhere on the floor" too.
-
-15. M3 10g, score weights. Today: placed 45, counter near the entrance 12, counter faces the
-    entrance 8, showcases with the counter 10, islands in rows 10, even use of the floor 10, open
-    view from the entrance 5. Measured: since 10b ranks by fixtures placed first, the 45 points for
-    "placed" never decide anything; they only make the printed score look high. Proposal: placed 30,
-    even use 15, open view 15, the rest unchanged (still 100). On every test shop it moves nothing
-    and changes no rank; the printed scores change (rendered and compared, every drawing). Before
-    you decide, look at the two pairs in `snapshots/README.md` (section 10g) and say which option of
-    each you would show a customer first. Your answers set how much the open view counts against
-    even use and the counter's distance: pair 1 flips if even use counts more than 2.6 times the
-    open view; pair 2 flips only if the open view gets more than about 21 points (the others as
-    proposed; today it has 5). Nothing is changed in the app until you answer.
-
-16. M3 10d (counter not only parallel to a wall) is built as a trial and parked; nothing of it is in
-    the app. Measured: a checkout block in open floor, facing the entrance, becomes option 1 in the
-    angled-entrance shop (counter 3100 mm from the door instead of 5801, all 10 fixtures) and in
-    the L-shaped shop (2702 instead of 3406, all 17). In the glass-fronted corner shop it is valid
-    and nearer (2354 instead of 3163 mm, all 7) but ranks 5th, because it stands in the view
-    straight in from the door. Costs: the benchmark shop takes about 2.9 s instead of 2.2 s (the
-    budget is 3 s), and it showed that the search's pick between two nearly equal arrangements can
-    flip when the same shop is drawn at an angle. Please choose: (a) try the open-floor block
-    instead of the third counter wall (no extra time; options from the third wall disappear), (b)
-    add it and raise the time budget to 4 s, or (c) leave it until one of your shops needs it.
-    Recommended: (a).
-
-17. M3 10e (L-shaped checkout block without a right-angled corner) is parked. Measured on all 7 test
-    shops: the two with angled corners (153 and 117 degrees) already have the counter and every
-    showcase in one block in their best options; only options 3 and 4 of the angled-wall shop have
-    an incomplete block. Turning the block in open floor needs the open-floor block of question 16
-    first. Recommended: decide 16 first; then 10e is built only if one of your shops shows a split
-    checkout block next to an angled corner.
 
 21. Later item (not for now): textures in Pascal's 3D. They are off since 2026-11-13
     (`decisions/0008`, "No textures in this batch"). They need two things first: (1) texture
@@ -171,18 +105,12 @@ Running log and decisions. Checkpointed after every step so work survives a rest
       Chromium child process that ended, so the next failure carries its evidence.
     - Next: reproduce on Linux (WSL Ubuntu 24.04 is on the laptop, with xvfb-run).
 
-Answered by the owner on 2026-11-13 (questions 18 to 20; details in `decisions/0008`):
-- 18 (should Pascal's scene be what is edited, with our micrometre document derived from it?): yes. Pascal's scene is edited; our micrometre document is always derived from it by one
-  pure, deterministic function in `src/` and never edited by hand. Conditions: a property test
-  for the round trip within 1 mm; the fixture node carries only the product id and version
-  (unknown stays unknown and cannot be placed); engine, rules and catalog unchanged. Principle 3
-  is updated in `CLAUDE.md` and `TEAM_RULES.md`.
-- 19 (WebGPU-first 3D; measured 49.9 fps NVIDIA, 48.2 Intel with 60 shelves): yes, WebGPU first. Without WebGPU a clear message, the 2D editor stays fully usable, no
-  software rendering.
-- 20 (no Arabic in the Pascal editor): yes. The Pascal editor is English only; start, catalog, quotes and the PDF stay Arabic and
-  English.
+Answered 2026-11-13 (18-20, `decisions/0008`): WebGPU-first 3D with a clear message without it; Pascal's
+editor English only, our screens Arabic and English. Answer 18 (a derived micrometre document) is
+superseded by `decisions/0009`.
 
-Answered on 2026-11-12 (questions 13 to 17). The owner asked Claude to decide after checking;
+Answered on 2026-11-12 (questions 14 and 15; 13, 16 and 17 were parked legacy-engine items, now under
+`decisions/0009` gate G9). The owner asked Claude to decide after checking;
 each answer is Claude's, with the evidence, and the owner can overrule any of them.
 - 14: the website text does not say, so the owner asked Claude to judge from the website photos
   (2026-11-12). The three counter-height glass showcases (`nhf-6ft-extra-view-showcase`,
@@ -196,16 +124,6 @@ each answer is Claude's, with the evidence, and the owner can overrule any of th
   every test shop, but lower options reorder in two (angled-entrance options 2 and 3 swap: the one
   using all 6 parts of the floor goes ahead of the one using 4; benchmark: an option using all 9
   parts enters at 3). Measured by comparing every option's placements before and after.
-- 16: (a), the open-floor checkout block in place of the third counter wall (no extra time). Built
-  and measured on 2026-11-12, then parked again: the block itself lands in the same place in a turned
-  shop, but the island rows placed after it do not (l-shape turned 17 degrees: the same strategy
-  scores 86.1 instead of 84.3, other rows), so the rotation test fails in 5 cases. Shifting the
-  block's grid 1 mm off whole millimetres did not help. In the glass-fronted shop the block is
-  nearer (2354 mm against 3163) but ranks 5th: it stands in the view from the door. The code and its
-  tests are kept as `docs/parked/m3-10d-open-floor-counter.patch` (apply with `git apply`). Needed
-  first: island rows that do not depend on 1 um rounding next to a free-standing block.
-- 13: wait until a real shop shows the engine leaving out something a person could fit.
-- 17: after 16; built only if a real shop shows a split checkout block at an angled corner.
 
 Answered on 2026-11-11 (Milestone 2 detail plan): order 1, 2, 3, 4, 5, 8, 10, 6, 7, 9, 11; strings
 through t() from issue 1; closure check gives the smallest suspect set; document null until a room
@@ -214,7 +132,7 @@ for window above ceiling and column outside room; translatable room problems; "S
 prompt; `pnpm test:e2e` separate; rectangles-only columns; snapshot-stack undo; default unit cm;
 digits 0-9 (Eastern Arabic accepted as input); Windows packaging job only on app or build changes.
 
-Answered on 2026-11-11: own editor (not Pascal packages); hosting cancelled, V1 is a local Electron
+Answered on 2026-11-11: hosting cancelled, V1 is a local Electron
 app; ranking keeps fixtures placed first, except a complete checkout block wins when options differ
 by one fixture (M3 issue 10b); wood gondola stays unplaceable; "4 FT FULL VIEW" stays 72 in pending
 confirmation.
@@ -222,33 +140,10 @@ confirmation.
 Answered on 2026-11-10: secondary aisle 915 mm; window rule by sill height; stand showcase is
 W48 × D20 × H72 in; single-sided units go on walls or back to back; entrance decompression zone.
 
-## Hands-on review of the app (2026-11-12)
+## Future (not in V1)
 
-Claude used the built app like the owner would (Playwright driving the real window, screenshots
-read back): typed an 8 x 6 m room, added an entrance door, ran the automatic layout, used an
-option, selected a fixture, placed one by hand, switched to 3D and to Arabic. What was wrong or
-awkward, most important first. "Fixed" items have a test in `test/e2e/plan-readability.spec.ts`
-or the file named.
-
-1. (fixed) The door was invisible on the plan: drawn as a white gap, and the wall's length label sat on
-   top of it (a door in the middle of a wall). No swing, no word "Entrance". A fixture placed in
-   front of it was reported as "blocks the entrance" with nothing on the plan to show why.
-2. (fixed) Fixtures on the plan had no names: a counter, a showcase and a gondola were all plain boxes.
-3. (fixed) The walls had no numbers on the plan, but the door form asks for "Door wall" by number.
-4. (fixed) The selected fixture's panel and the layout problems were at the bottom of the left column,
-   below the four layout options (about 3500 px of page): the owner had to scroll away from the
-   plan to edit a fixture or read why it is red.
-5. (fixed: "Show option N on the plan") The four layout options cannot be seen before using one; options 1 and 2 had identical
-   scores and notes, so they could not be told apart.
-6. (fixed) Problems and score notes give lengths in mm whatever unit is chosen ("needs 915 mm clear"
-   with the unit set to cm); the score notes stay English in Arabic.
-7. (fixed) In Arabic, a product name mixed with numbers is jumbled ("FT FULL VIEW LED lights Showcase، 72 4")
-   and "350 cm" reads "cm 350".
-8. (fixed: angles start at 90) The wall table starts with empty angle fields: a plain rectangle needs "90" typed four times.
-9. (fixed: the problems are listed in the options panel and under the plan) Running the layout in a room without an entrance says only "The room has problems"; the
-   problem itself is at the very bottom of the page.
-10. (fixed) The 3D view shows no doors or windows.
-11. (fixed) The first door of a room without an entrance now starts as the entrance.
+Phone capture screen; phone-to-laptop sync or anything hosted; photoreal rendering (headless Blender);
+auto-update and a signed installer (costs money: owner's yes); scanning inside our own app (RoomPlan).
 
 ## Log
 - 2026-11-10 Plan approved with changes. Initial README commit pushed to `main`.
@@ -324,7 +219,7 @@ or the file named.
 - 2026-11-12 Review of PR 3 (one reviewer, every claim checked by a run): 8 real bugs fixed test-first. Snaps reached across the room (back to back 8 m along a line; wall snap in L-shaped rooms), old layout options could be used on another room, the catalog was read once, a used option kept old product copies, the 3D camera reset on every edit, an orbit drag placed a product, and rear service was accepted for non-freestanding kinds. Not fixed: pointer-cancel during a 3D drag (no deterministic test) and trig outside src/geometry (style). 908 Vitest, 112 e2e.
 - 2026-11-12 Questions 13-17 decided by Claude on the owner's request (answers above). 10g done: weights 30/12/8/10/10/15/15, test first (7c12389, architecture test e457834); option 1 unchanged in every shop, golden hashes and gallery regenerated on purpose. 912 Vitest, 112 e2e.
 - 2026-11-12 10f on real products: three counter showcases served from the back (judged from the website photos at the owner's request; flagged). The real-products shop changes: option 1 still places 9 of 12 with the counter 2351 mm from the door, now with staff space behind the showcases; options 2 and 3 changed (gallery regenerated).
-- 2026-11-12 M3 10d (a) built and parked again: rotation test red in 5 cases (island rows after an open-floor block differ in a turned shop); patch kept in docs/parked/.
+- 2026-11-12 M3 10d (a) built and parked again: rotation test red in 5 cases (island rows after an open-floor block differ in a turned shop); patch kept in docs/parked/ (removed 2026-12-02 with 0009; in git history).
 - 2026-11-12 Hands-on review of the app (10 findings, NOTES section above). Fixed test-first: door swing and "Entrance" on the plan, wall numbers, labels clear of doors, fixture names, inspector and problems under the plan (7 e2e). 915 Vitest, 119 e2e.
 - 2026-11-12 UX round 2: option preview on the plan, problem lengths in the chosen unit, Arabic isolation of lengths and product names, wall-table angles start at 90, room problems named and under the plan, first door is the entrance (6 e2e + 2 test updates). 915 Vitest, 125 e2e.
 - 2026-11-12 Owner: adopt shadcn/ui + Tailwind and drei (reverses rulings 4 and 5) and rebuild the UI with them before M4; call it a shop, not a room; licences are no obstacle for personal local use (paid things still need his yes). Plan in handoff.md section 3.

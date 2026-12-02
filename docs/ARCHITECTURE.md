@@ -150,7 +150,7 @@ used as sort keys in whole millimetres, so a sub-micrometre difference never dec
 ## 9. How the app will sit on the engine (Milestones 2 to 4)
 
 Decided in outline (owner, 2026-11-11, `decisions/0007-local-electron-desktop-app.md`); details
-in `plans/M2-M4-plan.md`. Built so far: `app/main` (the window, locked down; dialogs and file
+in `plans/pascal-first-plan.md`. Built so far: `app/main` (the window, locked down; dialogs and file
 access in `project-files.ts`), `app/preload` (the bridge), `app/shared` (types only: the bridge's
 requests and results) and `app/renderer` (`state/`, `storage/`, `i18n/`, the start and project
 screens; `components/ui/` holds the shadcn/ui components, `lib/utils.ts` their `cn()` helper, and
