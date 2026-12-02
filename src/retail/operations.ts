@@ -16,8 +16,10 @@ import type { PlanningConfig } from '../rules/index';
 import { retailFindings } from './checks';
 import type { RetailFinding } from './checks';
 import { fixtureNode, fixtureRefOf } from './fixture-node';
-import { snapshotProduct } from './product-snapshot';
+import { productRevision, snapshotProduct } from './product-snapshot';
 import type { ProductSnapshot } from './product-snapshot';
+import { layoutKey } from './layout';
+import type { LayoutItemRef } from './layout';
 
 type Nodes = Record<string, AnyNode>;
 type Vec = [number, number];
@@ -112,6 +114,7 @@ export type RetailOperations = {
   rotate_fixture: AgentOperation<{ id: string }>;
   duplicate_fixture: AgentOperation<{ id: string }>;
   delete_fixture: AgentOperation<{ id: string }>;
+  apply_layout: AgentOperation<{ key: string; items: LayoutItemRef[]; changes: SceneChanges }>;
 };
 
 export function retailOperations(catalog: () => readonly Product[], config: PlanningConfig = defaultConfig): RetailOperations {
@@ -181,6 +184,19 @@ export function retailOperations(catalog: () => readonly Product[], config: Plan
     delete_fixture: (nodes, input) => {
       const node = fixtureOrRefuse(nodes as Nodes, input.id);
       return { result: { ok: true, id: node.id, findings: [] }, changes: { delete: [node.id] } };
+    },
+
+    apply_layout: (nodes, input) => {
+      if (layoutKey(nodes as Nodes, input.items, config) !== input.key)
+        refuse('stale_proposal', 'The room, the items or the planning numbers changed since this layout was proposed; propose it again.');
+      for (const c of [...(input.changes.create ?? []).map((x) => x.node), ...(input.changes.update ?? []).map((x) => x.data as AnyNode)]) {
+        const ref = fixtureRefOf(c);
+        if (!ref) continue;
+        const product = catalog().find((p) => p.id === ref.productId);
+        if (!product || productRevision(product) !== ref.revision)
+          refuse('stale_proposal', `${ref.productId} changed in the catalog since this layout was proposed; propose it again.`);
+      }
+      return { result: { ok: true }, changes: input.changes };
     },
   };
 }

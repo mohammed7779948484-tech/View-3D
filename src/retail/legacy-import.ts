@@ -13,9 +13,10 @@ import { BuildingNode, LevelNode, reconcileSceneStructure, SiteNode } from '@pas
 import type { AnyNode } from '@pascal-app/core';
 import { AGENT_OPERATIONS, applyAgentOutcome, applySceneChanges } from '@pascal-app/core/agent-operations';
 import type { AgentOperationOutcome } from '@pascal-app/core/agent-operations';
-import type { DesignDocument, Point } from '../core/index';
+import type { DesignDocument, Placement, Point } from '../core/index';
 import { fixtureNode } from './fixture-node';
 import { snapshotProduct } from './product-snapshot';
+import type { ProductSnapshot } from './product-snapshot';
 
 type Nodes = Record<string, AnyNode>;
 type Vec = [number, number];
@@ -38,6 +39,13 @@ export const BUILDING_ID = 'building_v3d';
 export const LEVEL_ID = 'level_v3d';
 
 const toPlan = (p: Point): Vec => [p.x / UM_PER_M, -p.y / UM_PER_M];
+
+/** A legacy placement as a fixture node, by the frame rule (id `item_<placement id>`). */
+export function fixtureFromPlacement(snapshot: ProductSnapshot, placement: Placement): ReturnType<typeof fixtureNode> {
+  const centre = toPlan(placement.center);
+  const deg = (((placement.rotationUdeg / UDEG_PER_DEG + HALF_TURN_DEG) % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG;
+  return fixtureNode({ snapshot, variantId: placement.variantId, id: `item_${placement.id}`, x: centre[0], z: centre[1], rotationDeg: deg });
+}
 
 /** Every occurrence of the minted ids replaced by stable ones (ids are unique random strings). */
 function rename(nodes: Nodes, ids: Map<string, string>): Nodes {
@@ -125,6 +133,7 @@ export function importLegacyDocument(doc: DesignDocument): { nodes: Nodes; rootN
         height: o.heightUm / UM_PER_M,
         hingesSide: o.door?.hinge === 'end' ? 'right' : 'left',
         swingDirection: o.door?.swing === 'out' ? swingAway : swingToRoom,
+        ...(o.door?.swing === 'none' ? { doorType: 'sliding' } : {}),
       })),
       windows: windows.map((o) => ({
         wallIndex: o.wallIndex,
@@ -184,9 +193,7 @@ export function importLegacyDocument(doc: DesignDocument): { nodes: Nodes; rootN
       unplaced.push({ placementId: placement.id, productId: placement.productId, variantId: placement.variantId, reason: 'unknown-product' });
       continue;
     }
-    const centre = toPlan(placement.center);
-    const deg = (((placement.rotationUdeg / UDEG_PER_DEG + HALF_TURN_DEG) % FULL_TURN_DEG) + FULL_TURN_DEG) % FULL_TURN_DEG;
-    const made = fixtureNode({ snapshot, variantId: placement.variantId, id: `item_${placement.id}`, x: centre[0], z: centre[1], rotationDeg: deg });
+    const made = fixtureFromPlacement(snapshot, placement);
     if (!made.ok) {
       unplaced.push({ placementId: placement.id, productId: placement.productId, variantId: placement.variantId, reason: made.code });
       continue;

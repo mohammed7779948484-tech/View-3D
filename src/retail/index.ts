@@ -11,3 +11,6 @@ export { projectSnapshots, retailOperations } from './operations';
 export type { RetailOperations } from './operations';
 export { importLegacyDocument } from './legacy-import';
 export type { ImportWarning, UnplacedFixture } from './legacy-import';
+export { layoutKey, retailLayout, roomFromScene } from './layout';
+export type { LayoutItemRef, LayoutProposal } from './layout';
+export { fixtureFromPlacement } from './legacy-import';
