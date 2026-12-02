@@ -237,7 +237,10 @@ describe('applying an option through the real store', () => {
     const second = layout(store(), r);
     useScene.getState().applyNodeChanges(second.options[1].changes as never);
     expect(past()).toBe(2);
-    expect(fixturesOf(store()).map((n) => n.id).sort()).toEqual(second.options[1].changes.create.map((c: any) => c.node.id).sort());
+    // A fixture id both options use is updated in place, not deleted and created again: Pascal applies
+    // creates before deletes, so recreating an id in one change would lose it.
+    const optionIds = [...second.options[1].changes.create.map((c: any) => c.node.id), ...second.options[1].changes.update.map((u: any) => u.id).filter((id: string) => id.startsWith('item_'))];
+    expect(fixturesOf(store()).map((n) => n.id).sort()).toEqual(optionIds.sort());
   });
 });
 

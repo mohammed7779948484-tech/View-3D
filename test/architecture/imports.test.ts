@@ -21,7 +21,7 @@ const ALLOWED: Record<string, string[]> = {
   capture: ['core', 'geometry', 'rules'],
   'import-scan': ['core', 'geometry', 'rules'],
   'model-contract': ['core'],
-  retail: ['core', 'catalog', 'rules'],
+  retail: ['core', 'catalog', 'rules', 'layout'],
 };
 
 /** npm packages that only one file may import, so they can be swapped in one place. */
