@@ -5,3 +5,5 @@ export { fixtureNode, fixtureRefOf, fixtureSizeProblem } from './fixture-node';
 export type { FixtureNodeResult, FixtureRef, FixtureSizeProblem } from './fixture-node';
 export { fixtureFootprint, registerRetailChecks, retailFindings } from './checks';
 export type { RetailFinding, RetailFindingType } from './checks';
+export { fixtureAccessZones, walkingFindings } from './walking';
+export type { AccessZone, WalkingFinding, WalkingFindingType } from './walking';

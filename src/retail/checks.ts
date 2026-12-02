@@ -13,6 +13,7 @@ import { defaultConfig } from '../rules/index';
 import type { PlanningConfig } from '../rules/index';
 import { fixtureRefOf, fixtureSizeProblem } from './fixture-node';
 import type { ProductSnapshot } from './product-snapshot';
+import { walkingFindings } from './walking';
 
 export type RetailFindingType =
   | 'retail_unknown_product'
@@ -112,7 +113,11 @@ export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot
   return out.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 }
 
-/** Runs the retail findings in every Pascal `verify_scene` from now on. */
+/** Runs the retail findings, geometric and walking, in every Pascal `verify_scene` from now on. */
 export function registerRetailChecks(snapshots: () => readonly ProductSnapshot[], config: PlanningConfig = defaultConfig): void {
-  registerSceneCheck({ name: 'retail', order: 200, run: (nodes) => retailFindings(nodes as Nodes, snapshots(), config) });
+  registerSceneCheck({
+    name: 'retail',
+    order: 200,
+    run: (nodes) => [...retailFindings(nodes as Nodes, snapshots(), config), ...walkingFindings(nodes as Nodes, snapshots(), config)],
+  });
 }
