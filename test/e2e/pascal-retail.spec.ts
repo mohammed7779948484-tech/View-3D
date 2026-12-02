@@ -135,7 +135,10 @@ test('layout in a room without an entrance says why, and offers no option', asyn
   const layout = pascal.locator('[data-testid="retail-layout"]');
   await layout.locator('input[type=number][data-product="nhf-g"][data-variant="default"]').fill('1');
   await layout.getByRole('button', { name: str('en', 'retail.propose'), exact: true }).click();
-  await expect(panel(pascal).getByRole('alert')).toContainText(str('en', 'retail.noOption'));
+  // The sentence up to its {{reasons}} placeholder, then the room check's own reason.
+  await expect(panel(pascal).getByRole('alert')).toContainText(str('en', 'retail.noOption').split('{{')[0]!.trim());
+  await expect(panel(pascal).getByRole('alert')).toContainText('entrance');
+  await expect(panel(pascal).getByRole('alert')).not.toContainText('Error:');
   await expect(layout.getByRole('button', { name: str('en', 'retail.applyOption', 1), exact: true })).toHaveCount(0);
 });
 
