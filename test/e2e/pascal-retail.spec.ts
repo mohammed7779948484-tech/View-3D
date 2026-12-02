@@ -102,10 +102,9 @@ test('layout: two catalog products are proposed and applied as one undo step', a
   test.setTimeout(300_000);
   const launched = await launchApp({ webgpu: true });
   app = launched.app;
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
-  const pascal = await opened;
-  await expect(host(pascal)).toHaveAttribute('data-fixtures', '0', { timeout: SLOW });
+  // A layout needs an entrance (Pascal's test shop has no door): the owner's m1 project has one.
+  const pascal = await openProjectInPascal(app, launched.page, 'en');
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '11', { timeout: SLOW });
 
   const layout = pascal.locator('[data-testid="retail-layout"]');
   await layout.locator('input[type=number][data-product="nhf-g"][data-variant="default"]').fill('2');
@@ -122,7 +121,22 @@ test('layout: two catalog products are proposed and applied as one undo step', a
   expect(texts.length === 0 || (texts.length === 1 && texts[0] === none)).toBe(true);
 
   await undo(pascal);
-  await expect(host(pascal)).toHaveAttribute('data-fixtures', '0');
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '11');
+});
+
+test('layout in a room without an entrance says why, and offers no option', async () => {
+  test.setTimeout(240_000);
+  const launched = await launchApp({ webgpu: true });
+  app = launched.app;
+  const opened = app.waitForEvent('window', { timeout: SLOW });
+  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
+  const pascal = await opened;
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '0', { timeout: SLOW });
+  const layout = pascal.locator('[data-testid="retail-layout"]');
+  await layout.locator('input[type=number][data-product="nhf-g"][data-variant="default"]').fill('1');
+  await layout.getByRole('button', { name: str('en', 'retail.propose'), exact: true }).click();
+  await expect(panel(pascal).getByRole('alert')).toContainText(str('en', 'retail.noOption'));
+  await expect(layout.getByRole('button', { name: str('en', 'retail.applyOption', 1), exact: true })).toHaveCount(0);
 });
 
 test('a product whose size is unknown has a disabled Place button', async () => {
