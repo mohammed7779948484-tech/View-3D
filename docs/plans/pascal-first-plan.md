@@ -34,6 +34,7 @@ and tolerance separately and classifies the subsystem (replace / extend / retain
 | G6 Scene operations | agent operations / `apply_patch` semantics: one undo step, refusals, save and reopen byte-stable, deterministic | `app/renderer/state` |
 | G7 GLB contract | glTF Transform (`readBinary`, `getBounds`) + Khronos gltf-validator | `src/model-contract` tests |
 | G8 Local MCP | `@pascal-app/mcp` (same version) on stdio/loopback, offline, Windows; routed to the app's live scene | none (new) |
+| G9 Layout algorithms | Pascal's placement/furnish/distribution functions first, then free JS/WASM libraries for packing, row generation, constraint solving and optimization (Context7 per concern, then source); deterministic and offline | every algorithm in `src/layout` (search, cash-wrap, walls, island-grid, score, rank) and the geometric parts of `src/rules`; each kept only if no reusable algorithm fits, with the reason recorded |
 
 ## Step 2. Retail extension on Pascal
 
@@ -47,8 +48,10 @@ Code: pure retail logic in `src/retail/` (imports Pascal core public subpaths an
 3. **Shared operations**: place, move, rotate (quarter turn to the nearest wall), duplicate, delete,
    snap to wall / back to back, as agent operations used by the UI and MCP. Business rules enforced
    inside them.
-4. **Layout**: the retail search (`0003`: checkout block, wall units, island rows, ranking, score
-   explained) rebuilt on G4's candidate and spatial APIs; runs on a detached snapshot in the worker;
+4. **Layout**: the retail objectives and priorities of `0003` (checkout block, wall units, island
+   rows, ranking key, explained score) expressed as constraints and objectives, computed by the
+   algorithms G4 and G9 selected; handwritten search, packing or row code stays only where G9 found
+   nothing suitable; runs on a detached snapshot in the worker;
    result applied as one undoable change to retail fixtures only; stale proposals refused (room
    geometry, product revisions, config).
 5. **Import** (0009 decision 5): normalized floorplan model; RoomTrace adapter; scene built with

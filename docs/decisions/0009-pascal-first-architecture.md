@@ -21,6 +21,18 @@ identity, retail rules, the retail layout search, imports and commercial outputs
 No parallel engine where Pascal provides one. A residential default is not a reason to reject a
 Pascal system: measure it, then extend it for retail.
 
+**No exception for retail logic or the layout engine** (owner, 2026-12-02). The same order applies
+to furniture arrangement, wall placement, packing, row generation, spatial optimization, constraint
+solving, candidate generation, scoring and ranking. Being "retail business logic" is not a reason
+to keep a handwritten algorithm. Our code defines **what**: product semantics, retail constraints,
+objectives and priorities (e.g. checkout block near the entrance, aisle widths, ranking key of
+`0003`). The **how** (search, candidates, packing, collision, optimization) comes from Pascal
+(`findValidPlacement`, `generatePlacementCandidates`, `furnish_room`/`place_in_room` patterns,
+spatial grid, distribution) or a suitable free JavaScript/WASM library, chosen by focused Context7
+queries and source inspection, and kept only if it holds the determinism and offline rules.
+Existing handwritten algorithms in `src/layout` and `src/rules` are reviewed against this, including
+code written earlier in this plan.
+
 ## Research workflow (mandatory)
 
 Before each meaningful technical step (geometry, spatial analysis, validation, scene operations,

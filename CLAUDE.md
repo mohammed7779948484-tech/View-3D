@@ -20,7 +20,10 @@ code is a retail extension of them. Current plan: `docs/plans/pascal-first-plan.
 5. A sales tool before a design tool: fast, convincing, Arabic-friendly (RTL).
 6. Simple for a non-engineer.
 7. Pascal-First: native Pascal, then configured or extended Pascal, then a free open-source
-   library, then our own code for the missing retail part only. No parallel engines.
+   library, then our own code for the missing retail part only. No parallel engines. No exception
+   for retail logic or the layout engine: our code states product semantics, constraints,
+   objectives and priorities; search, packing, candidates, optimization and scoring machinery are
+   reused wherever a suitable one exists (0009).
 
 ## Commands
 

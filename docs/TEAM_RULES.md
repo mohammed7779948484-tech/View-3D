@@ -33,6 +33,8 @@ Every agent reads this file before acting. Source: the owner's intake answers an
 - Tests and implementation go in separate commits, test first. Work ships as draft PRs.
 - Pascal-First (`decisions/0009`): look for the native Pascal system first (Context7, then the
   installed package's source), extend it, then a free library, then our own code.
+  This includes the layout engine and retail rules: reuse algorithms, define only retail
+  semantics, constraints and objectives.
 - Reports go to the owner at the end of each milestone and whenever a decision is needed.
 
 - One subagent only: test-writer (Sonnet 5.5) writes the failing tests; the main agent reviews
