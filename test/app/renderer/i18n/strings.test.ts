@@ -85,6 +85,11 @@ describe('every key the renderer uses exists in en.json', () => {
     }
   });
 
+  it('has the button that opens the project in Pascal, in both languages (plan step 4)', () => {
+    expect(typeof en.get('project.openInPascal')).toBe('string');
+    expect(typeof flatten(load('ar.json')).get('project.openInPascal')).toBe('string');
+  });
+
   it('has the keys the code builds from error codes', () => {
     const room = readFileSync(join(ROOT, 'src/rules/room.ts'), 'utf8');
     const union = /export type RoomProblemCode =([^;]*);/.exec(room)?.[1] ?? '';
