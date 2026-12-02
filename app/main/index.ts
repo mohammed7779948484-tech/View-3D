@@ -16,6 +16,8 @@ import { PASCAL_PAGE_URL, PASCAL_SCHEME, pascalFilePath } from './pascal-protoco
 
 const RENDERER_HTML = join(import.meta.dirname, '../renderer/index.html');
 const PRELOAD = join(import.meta.dirname, '../preload/index.cjs');
+/** The Pascal window's own, narrower bridge (`window.view3dPascal`: loadProject, saveScene). */
+const PASCAL_PRELOAD = join(import.meta.dirname, '../preload/pascal.cjs');
 /** Every remote scheme. The app is fully local (decisions/0007), so any such request is refused. */
 const REMOTE_SCHEMES = ['http:', 'https:', 'ws:', 'wss:'];
 /** The page may load its own files and nothing else from the disk; all other disk access goes through this process. */
@@ -42,6 +44,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: PASCAL_SCHEME, privileges: { sta
 
 /** Pascal's editor window while it is open; one at a time. */
 let pascalWindow: BrowserWindow | null = null;
+/** The project the main window asked Pascal to open (a design document or a saved scene), or none (test shop). */
+let pascalProject: string | null = null;
 
 /** The project file open in the window, once it was opened or saved. */
 let currentPath: string | null = null;
@@ -122,9 +126,11 @@ function createWindow(): void {
   void window.loadFile(RENDERER_HTML);
 }
 
-/** Pascal's editor: as locked down as the main window, and without the preload (it needs no bridge). */
+/** Pascal's editor: as locked down as the main window, with only its own two-function bridge. */
 function openPascalWindow(): void {
   if (pascalWindow !== null && !pascalWindow.isDestroyed()) {
+    // A newly asked project replaces what the window shows.
+    void pascalWindow.loadURL(PASCAL_PAGE_URL);
     pascalWindow.focus();
     return;
   }
@@ -132,7 +138,7 @@ function openPascalWindow(): void {
     width: 1280,
     height: 800,
     title: 'View-3D: Pascal editor (preview)',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: PASCAL_PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -166,8 +172,19 @@ ipcMain.handle('catalog:save', (event, text: unknown) => {
   if (!fromOurPage(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) throw new Error('catalog:save: refused');
   return saveCatalogFile(app.getPath('userData'), text);
 });
-ipcMain.on('pascal:open', (event) => {
-  if (fromOurPage(event)) openPascalWindow();
+ipcMain.on('pascal:open', (event, text: unknown) => {
+  if (!fromOurPage(event)) return;
+  pascalProject = typeof text === 'string' && text.length <= MAX_PROJECT_TEXT ? text : null;
+  openPascalWindow();
+});
+/** Only Pascal's own window may ask for its project or save its scene. */
+const fromPascal = (event: IpcMainInvokeEvent): boolean => pascalWindow !== null && !pascalWindow.isDestroyed() && event.sender === pascalWindow.webContents;
+ipcMain.handle('pascal:project', (event) => (fromPascal(event) ? (pascalProject === null ? { status: 'none' } : { status: 'project', text: pascalProject }) : { status: 'none' }));
+ipcMain.handle('pascal:save', async (event, text: unknown) => {
+  if (!fromPascal(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) return { status: 'cancelled' };
+  const saved = await saveProject(pascalWindow!, { text, mode: 'save-as' });
+  if (saved.status === 'saved') pascalProject = text;
+  return saved;
 });
 ipcMain.on('window:close', (event) => {
   if (!fromOurPage(event)) return;

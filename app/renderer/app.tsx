@@ -52,6 +52,16 @@ import { LANGUAGES } from './i18n';
 import { problemText, violationText } from './i18n/messages';
 import { bridge } from './storage/bridge';
 import { readDocument, serializeDocument } from './storage/project-file';
+import { isSceneFile } from './pascal/project-scene';
+
+/** True for a scene saved from Pascal's window (not a design document). */
+function isSceneText(text: string): boolean {
+  try {
+    return isSceneFile(JSON.parse(text.startsWith('\uFEFF') ? text.slice(1) : text));
+  } catch {
+    return false;
+  }
+}
 
 type Problem = { message: string; details: string[] };
 type Screen = 'start' | 'walls' | 'draw' | 'scan' | 'diagnostics' | 'catalog';
@@ -79,6 +89,8 @@ export function App() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [askClose, setAskClose] = useState(false);
   const [screen, setScreen] = useState<Screen>('start');
+  /** A scene saved from Pascal's window, opened here only to hand it back to Pascal. */
+  const [sceneFile, setSceneFile] = useState<{ fileName: string; text: string } | null>(null);
   const [unit, setUnit] = useState<DisplayUnit>('cm');
   const [editingWalls, setEditingWalls] = useState(false);
   const [scan, setScan] = useState<Extract<ScanImportResult, { ok: true }> | null>(null);
@@ -136,11 +148,19 @@ export function App() {
     const result = await bridge().openProject();
     if (result.status === 'cancelled') return;
     if (result.status === 'failed') return setProblem({ message: t('files.readFailed', { file: result.fileName }), details: [] });
+    // A scene saved from Pascal's window opens there: the main window offers only that.
+    if (isSceneText(result.text)) {
+      documentStore.load(null);
+      setSceneFile({ fileName: result.fileName, text: result.text });
+      setProblem(null);
+      return;
+    }
     const read = readDocument(result.text);
     if (!read.ok) {
       return setProblem({ message: read.code === 'not-json' ? t('open.notJson', { line: read.line }) : t('open.notAProject'), details: read.details });
     }
     documentStore.load(read.document);
+    setSceneFile(null);
     setSaved(read.document);
     setFileName(result.fileName);
     setProblem(null);
@@ -179,10 +199,10 @@ export function App() {
   }
 
   /** Pascal's editor needs WebGPU (owner, 2026-11-13): without the device Pascal would get, it says so and opens nothing; 2D stays. */
-  async function openPascal(): Promise<void> {
+  async function openPascal(projectText?: string): Promise<void> {
     if (!(await webGpuReady((navigator as Navigator & { gpu?: GpuLike }).gpu))) return setProblem({ message: t('pascal.noWebGpu'), details: [] });
     setProblem(null);
-    bridge().openPascal();
+    bridge().openPascal(projectText);
   }
 
   function useScannedRoom(room: Room): void {
@@ -265,6 +285,15 @@ export function App() {
     return (
       <main>
         {header}
+        {screen === 'start' && sceneFile !== null && (
+          <section className="flex flex-wrap items-center gap-3 py-3">
+            <span>{sceneFile.fileName}</span>
+            <Button variant="default" size="sm" onClick={() => void openPascal(sceneFile.text)}>
+              <Box data-icon="inline-start" />
+              {t('project.openInPascal')}
+            </Button>
+          </section>
+        )}
         {screen === 'walls' && <WallTable unit={unit} onCreate={create} onBack={() => setScreen('start')} />}
         {screen === 'draw' && <DrawRoom unit={unit} onCreate={create} onBack={() => setScreen('start')} />}
         {screen === 'scan' && scan !== null && (
@@ -416,6 +445,10 @@ export function App() {
         />
       </label>
       <div role="toolbar" className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => void openPascal(serializeDocument(project))}>
+          <Box data-icon="inline-start" />
+          {t('project.openInPascal')}
+        </Button>
         <Button variant="default" size="sm" onClick={() => void save(project, 'save')}>
           <Save data-icon="inline-start" />
           {t('project.save')}

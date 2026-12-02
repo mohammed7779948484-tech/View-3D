@@ -166,7 +166,8 @@ app/                          the desktop app                         imports ->
   preload/                    the narrow, typed API the renderer may call (no Node in the renderer):
                               window.view3d = openProject, openScan, saveProject, onCloseRequested,
                               closeWindow, loadCatalog, saveCatalog (catalog.json in userData, M3),
-                              openPascal (Pascal's window, decisions/0008 phase 1)
+                              openPascal(projectText?) (Pascal's window with the current project);
+                              pascal.ts: Pascal's window's own bridge, window.view3dPascal = loadProject, saveScene
   shared/                     types only, imported by main, preload and renderer
   renderer/                   the UI (React)
     state/                    the open document + undo history (the only mutable copy); placement-commands.ts:

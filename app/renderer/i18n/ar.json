@@ -25,7 +25,8 @@
     "redo": "إعادة",
     "copyName": "{{name}} (نسخة)",
     "newName": "محل جديد",
-    "editWalls": "تعديل الجدران"
+    "editWalls": "تعديل الجدران",
+    "openInPascal": "فتح في Pascal"
   },
   "close": {
     "title": "إغلاق بدون حفظ؟",

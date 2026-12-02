@@ -25,7 +25,8 @@
     "redo": "Redo",
     "copyName": "{{name}} (copy)",
     "newName": "New shop",
-    "editWalls": "Edit the walls"
+    "editWalls": "Edit the walls",
+    "openInPascal": "Open in Pascal"
   },
   "close": {
     "title": "Close without saving?",
