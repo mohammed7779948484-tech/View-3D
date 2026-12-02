@@ -16,7 +16,14 @@ import { describe, expect, it } from 'vitest';
 import { addWallOpening, applySceneChanges } from '@pascal-app/core/agent-operations';
 import shop from '../../app/renderer/pascal/l-shop.json';
 import { seedProducts } from '../../src/catalog/index';
-import { fixtureNode, retailFindings, snapshotProduct } from '../../src/retail/index';
+import { fixtureNode, retailFindings as allRetailFindings, snapshotProduct } from '../../src/retail/index';
+
+
+// The access rule (a fixture's front or back space covered) cuts across nearly every case here, where
+// showcases are served from the rear; it has its own cases in test/retail/legacy-import.test.ts, so this
+// file judges the other rules only.
+const retailFindings = (...args: Parameters<typeof allRetailFindings>) =>
+  allRetailFindings(...args).filter((f) => f.type !== 'retail_access_blocked');
 
 const LEVEL = 'level_klt5zj8qlh3s0bx3';
 const product = (id: string) => snapshotProduct(seedProducts.find((p) => p.id === id)!);

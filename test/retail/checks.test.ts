@@ -24,9 +24,16 @@ import {
   fixtureFootprint,
   fixtureNode,
   registerRetailChecks,
-  retailFindings,
+  retailFindings as allRetailFindings,
   snapshotProduct,
 } from '../../src/retail/index';
+
+
+// The access rule (a fixture's front or back space covered) cuts across nearly every case here, where
+// showcases are served from the rear; it has its own cases in test/retail/legacy-import.test.ts, so this
+// file judges the other rules only.
+const retailFindings = (...args: Parameters<typeof allRetailFindings>) =>
+  allRetailFindings(...args).filter((f) => f.type !== 'retail_access_blocked');
 
 const LEVEL = 'level_klt5zj8qlh3s0bx3';
 const HW = 0.9144;
