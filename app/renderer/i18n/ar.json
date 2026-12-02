@@ -504,5 +504,34 @@
   },
   "meta": {
     "dir": "rtl"
+  },
+  "retail": {
+    "title": "المحل",
+    "findingsTitle": "الملاحظات",
+    "productsTitle": "المنتجات",
+    "layoutTitle": "التوزيع التلقائي",
+    "place": "ضع",
+    "propose": "اقترح توزيعات",
+    "applyOption": "طبّق الخيار {{n}}",
+    "unknownSize": "المقاس غير معروف",
+    "catalogFailed": "تعذّرت قراءة الكتالوج.",
+    "noRoom": "ارسم أو افتح غرفة واحدة أولاً.",
+    "findings": {
+      "none": "لا توجد مشكلات.",
+      "retail_unknown_product": "{{names}}: المنتج أو مقاسه غير معروف، فلا يمكن وضعه.",
+      "retail_size_edited": "{{names}}: مقاسه لم يعد يطابق المنتج.",
+      "retail_overlap": "{{names}} متداخلة.",
+      "retail_outside_room": "{{names}} يقع جزئياً خارج المحل.",
+      "retail_column": "{{names}} يقع على عمود.",
+      "retail_blocked_door": "{{names}} في المساحة التي يحتاجها الباب.",
+      "retail_decompression": "{{names}} في المساحة المفتوحة عند المدخل مباشرة.",
+      "retail_window_blocked": "{{names}} أعلى من عتبة النافذة ويقف أمامها.",
+      "retail_not_on_wall": "{{names}} وحدة جدارية لكنها ليست على جدار ولا ظهراً لظهر.",
+      "retail_access_blocked": "{{names}}: المساحة أمامه أو خلفه مسدودة.",
+      "retail_aisle_narrow": "الممر من المدخل إلى {{names}} أضيق مما يلزم.",
+      "retail_unreachable": "لا يمكن الوصول إلى {{names}} من المدخل.",
+      "retail_main_aisle": "الممر الرئيسي من المدخل إلى {{names}} ضيق جداً."
+    },
+    "noOption": "لا يمكن توزيع هذه الغرفة: {{reasons}}"
   }
 }

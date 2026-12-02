@@ -202,7 +202,7 @@ export function App() {
   async function openPascal(projectText?: string): Promise<void> {
     if (!(await webGpuReady((navigator as Navigator & { gpu?: GpuLike }).gpu))) return setProblem({ message: t('pascal.noWebGpu'), details: [] });
     setProblem(null);
-    bridge().openPascal(projectText);
+    bridge().openPascal(projectText, i18n.language === 'ar' ? 'ar' : 'en');
   }
 
   function useScannedRoom(room: Room): void {

@@ -504,5 +504,34 @@
   },
   "meta": {
     "dir": "ltr"
+  },
+  "retail": {
+    "title": "Retail",
+    "findingsTitle": "Findings",
+    "productsTitle": "Products",
+    "layoutTitle": "Automatic layout",
+    "place": "Place",
+    "propose": "Propose layouts",
+    "applyOption": "Apply option {{n}}",
+    "unknownSize": "size unknown",
+    "catalogFailed": "The catalog could not be read.",
+    "noRoom": "Draw or open one room first.",
+    "findings": {
+      "none": "No problems found.",
+      "retail_unknown_product": "{{names}}: the product or its size is not known; it cannot be placed.",
+      "retail_size_edited": "{{names}}: its size no longer matches the product.",
+      "retail_overlap": "{{names}} overlap.",
+      "retail_outside_room": "{{names}} stands partly outside the shop.",
+      "retail_column": "{{names}} stands on a column.",
+      "retail_blocked_door": "{{names}} is in the clear space a door needs.",
+      "retail_decompression": "{{names}} is in the open floor just inside the entrance.",
+      "retail_window_blocked": "{{names}} is taller than a window sill and stands in front of it.",
+      "retail_not_on_wall": "{{names}} is a wall unit but stands neither on a wall nor back to back.",
+      "retail_access_blocked": "{{names}}: the space in front of or behind it is blocked.",
+      "retail_aisle_narrow": "The way from the entrance to {{names}} is narrower than the aisle needs.",
+      "retail_unreachable": "{{names}} cannot be reached from the entrance.",
+      "retail_main_aisle": "The main aisle from the entrance to {{names}} is too narrow."
+    },
+    "noOption": "No layout is possible for this room: {{reasons}}"
   }
 }

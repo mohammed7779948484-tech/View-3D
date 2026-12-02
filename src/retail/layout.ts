@@ -157,13 +157,15 @@ export function layoutKey(nodes: Nodes, items: readonly LayoutItemRef[], config:
 }
 
 export type LayoutProposal = { rank: number; score: number; changes: SceneChanges; unplaced: Unplaced[] };
+/** Why the room has no option (legacy room checks: no entrance, broken outline...), as English sentences with codes. */
+export type RoomProblemNote = { code: string; message: string };
 
 export function retailLayout(
   nodes: Nodes,
   items: readonly LayoutItemRef[],
   catalog: readonly Product[],
   config: PlanningConfig = defaultConfig,
-): { ok: true; key: string; options: LayoutProposal[] } | { ok: false; code: string; message: string } {
+): { ok: true; key: string; options: LayoutProposal[]; roomProblems: RoomProblemNote[] } | { ok: false; code: string; message: string } {
   const read = roomFromScene(nodes);
   if (!read.ok) return read;
   const products: Product[] = [];
@@ -199,5 +201,6 @@ export function retailLayout(
     }
     return { rank: option.rank, score: option.score, changes, unplaced: option.unplaced };
   });
-  return { ok: true, key: layoutKey(nodes, items, config), options };
+  const roomProblems = (result.problems ?? []).map((p) => ({ code: String((p as { code?: unknown }).code ?? 'room'), message: String((p as { message?: unknown }).message ?? '') }));
+  return { ok: true, key: layoutKey(nodes, items, config), options, roomProblems };
 }

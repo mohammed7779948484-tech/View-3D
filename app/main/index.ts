@@ -46,6 +46,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: PASCAL_SCHEME, privileges: { sta
 let pascalWindow: BrowserWindow | null = null;
 /** The project the main window asked Pascal to open (a design document or a saved scene), or none (test shop). */
 let pascalProject: string | null = null;
+/** The main window's language when it opened Pascal: our panels there speak it. */
+let pascalLanguage: 'en' | 'ar' = 'en';
 
 /** The project file open in the window, once it was opened or saved. */
 let currentPath: string | null = null;
@@ -172,14 +174,22 @@ ipcMain.handle('catalog:save', (event, text: unknown) => {
   if (!fromOurPage(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) throw new Error('catalog:save: refused');
   return saveCatalogFile(app.getPath('userData'), text);
 });
-ipcMain.on('pascal:open', (event, text: unknown) => {
+ipcMain.on('pascal:open', (event, text: unknown, language: unknown) => {
   if (!fromOurPage(event)) return;
+  pascalLanguage = language === 'ar' ? 'ar' : 'en';
   pascalProject = typeof text === 'string' && text.length <= MAX_PROJECT_TEXT ? text : null;
   openPascalWindow();
 });
 /** Only Pascal's own window may ask for its project or save its scene. */
 const fromPascal = (event: IpcMainInvokeEvent): boolean => pascalWindow !== null && !pascalWindow.isDestroyed() && event.sender === pascalWindow.webContents;
-ipcMain.handle('pascal:project', (event) => (fromPascal(event) ? (pascalProject === null ? { status: 'none' } : { status: 'project', text: pascalProject }) : { status: 'none' }));
+ipcMain.handle('pascal:project', (event) => {
+  if (!fromPascal(event) || pascalProject === null) return { status: 'none', language: pascalLanguage };
+  return { status: 'project', text: pascalProject, language: pascalLanguage };
+});
+ipcMain.handle('pascal:catalog', (event) => {
+  if (!fromPascal(event)) throw new Error('pascal:catalog: refused');
+  return loadCatalogFile(app.getPath('userData'));
+});
 ipcMain.handle('pascal:save', async (event, text: unknown) => {
   if (!fromPascal(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) return { status: 'cancelled' };
   const saved = await saveProject(pascalWindow!, { text, mode: 'save-as' });

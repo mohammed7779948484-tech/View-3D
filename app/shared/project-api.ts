@@ -20,7 +20,7 @@ export type ProjectBridge = CatalogBridge & {
   /** Closes the window without asking again. */
   closeWindow(): void;
   /** Opens Pascal's editor in its own window with this project's text (a design document or a saved scene), or the test shop without one. */
-  openPascal(projectText?: string): void;
+  openPascal(projectText?: string, language?: 'en' | 'ar'): void;
 };
 
 /** The owner's catalog file (`<userData>/catalog.json`); created from the website seed on first start. */
@@ -34,8 +34,9 @@ export type CatalogBridge = {
 };
 
 /** The Pascal window's bridge (`window.view3dPascal`): the project the main window handed over, and saving its scene. */
-export type PascalProjectResult = { status: 'none' } | { status: 'project'; text: string };
+export type PascalProjectResult = { status: 'none'; language: 'en' | 'ar' } | { status: 'project'; text: string; language: 'en' | 'ar' };
 export type PascalBridge = {
+  loadCatalog(): Promise<CatalogLoadResult>;
   loadProject(): Promise<PascalProjectResult>;
   saveScene(text: string): Promise<SaveResult>;
 };

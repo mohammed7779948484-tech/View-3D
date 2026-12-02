@@ -4,6 +4,10 @@
  * without one, and saves its scene through the main process. Retail findings run in Pascal's scene check.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { parseCatalog } from '../../../src/catalog/index';
+import type { Product } from '../../../src/core/index';
+import { i18n } from './i18n';
+import { RetailPanel } from './retail-panel';
 import { getSceneDocument, useScene } from '@pascal-app/core';
 import { Editor } from '@pascal-app/editor';
 import type { SceneGraph } from '@pascal-app/editor';
@@ -26,10 +30,18 @@ const bridge = (): PascalBridge | undefined => (globalThis as { view3dPascal?: P
 // six walls, one zone (94.94 m²). A room only: no products. Opened when no project was handed over.
 async function loadProject(): Promise<SceneGraph> {
   const asked = await bridge()?.loadProject();
+  if (asked) await i18n.changeLanguage(asked.language);
   if (!asked || asked.status === 'none') return lShop as unknown as SceneGraph;
   const built = sceneFromProjectText(asked.text);
   if (!built.ok) throw new Error(built.message);
   return built.scene as unknown as SceneGraph;
+}
+
+async function loadProducts(): Promise<Product[]> {
+  const loaded = await bridge()?.loadCatalog();
+  if (!loaded || loaded.status !== 'loaded') return [];
+  const parsed = parseCatalog(loaded.text);
+  return parsed.ok ? parsed.catalog.products : [];
 }
 
 registerRetailChecks(() => projectSnapshots(useScene.getState().nodes as unknown as Nodes));
@@ -44,8 +56,10 @@ export function PascalHost() {
   const unit = useViewer((state) => state.unit);
   const textures = useViewer((state) => state.textures);
 
+  const [products, setProducts] = useState<Product[]>([]);
   useEffect(() => {
     void hasWebGpu().then((ok) => setGpu(ok ? 'ready' : 'missing'));
+    void loadProducts().then(setProducts);
   }, []);
 
   const save = (): void => {
@@ -69,6 +83,7 @@ export function PascalHost() {
           Save
         </button>
       )}
+      {gpu === 'ready' && <RetailPanel products={products} />}
       {gpu === 'ready' && <Editor layoutVersion="v2" projectId="view3d-project" projectName="View-3D project" onLoad={loadProject} />}
       {gpu === 'missing' && (
         <p role="alert" style={{ color: '#fafafa', padding: 24 }}>
