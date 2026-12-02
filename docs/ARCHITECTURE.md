@@ -61,7 +61,7 @@ render-svg  -> core, geometry
 capture     -> core, geometry, rules
 import-scan -> core, geometry, rules
 model-contract -> core
-retail      -> core, catalog, rules, layout   (and @pascal-app/core public subpaths; layout = the retail search kept by gate G9)
+retail      -> core, catalog, rules, layout, import-scan   (and @pascal-app/core public subpaths; layout = the retail search kept by gate G9)
 ```
 
 - Nothing under `src/` imports from `test/`.

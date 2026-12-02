@@ -14,3 +14,5 @@ export type { ImportWarning, UnplacedFixture } from './legacy-import';
 export { layoutKey, retailLayout, roomFromScene } from './layout';
 export type { LayoutItemRef, LayoutProposal } from './layout';
 export { fixtureFromPlacement } from './legacy-import';
+export { sceneFromScan } from './scan-scene';
+export type { ScanSource } from './scan-scene';
