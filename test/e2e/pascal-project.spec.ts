@@ -151,9 +151,12 @@ test('the save button writes the scene, and that file opens again as is', async 
   const products = (nodes['site_v3d']!.metadata!.retail as { products: { productId: string }[] }).products;
   expect(products.map((p) => p.productId).sort()).toEqual(PRODUCTS);
 
-  // Open the saved file in the main window and in a fresh Pascal window: the scene comes back as it was saved.
-  await pascal.close();
-  const again = await openInPascal(app, launched.page, target);
+  // Open the saved file in a fresh start of the app and in a fresh Pascal window: the scene comes back as it
+  // was saved. (The project screen has no "Open a project"; the owner reopens a file from the start screen.)
+  await app.close();
+  const relaunched = await launchApp({ webgpu: true });
+  app = relaunched.app;
+  const again = await openInPascal(app, relaunched.page, target);
   const host = again.locator('[data-testid="pascal-host"]');
   await expect(host).toHaveAttribute('data-walls', WALLS, { timeout: SLOW });
   await expect(host).toHaveAttribute('data-fixtures', FIXTURES);
