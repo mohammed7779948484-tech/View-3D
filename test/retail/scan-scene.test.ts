@@ -70,7 +70,8 @@ describe('sceneFromScan: the RoomTrace sample becomes a scene', () => {
 
   it('is exactly the scene importLegacyDocument builds for that room with no products or placements', () => {
     const legacy = importLegacyDocument(makeDoc(scan.room, [], []) as never) as unknown as Scene;
-    const scene = build(scan);
+    // The room takes its name from the document, so build with makeDoc's name.
+    const scene = build(scan, 'Test document');
     const stripMeta = (nodes: Nodes): Nodes => {
       const copy = JSON.parse(JSON.stringify(nodes));
       for (const n of Object.values(copy) as any[]) if (n.type === 'site') delete n.metadata;
