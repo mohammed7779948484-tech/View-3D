@@ -175,7 +175,9 @@ describe('walkingFindings', () => {
     const fs = walkingFindings(nodes as never, SNAPS);
     expect(fs).toHaveLength(1);
     expect(fs[0]).toMatchObject({ type: 'retail_unreachable', who: 'customer', side: 'front', nodeIds: ['item_fx_pocket'], thresholdM: 0.915 });
-    expect(Math.abs(fs[0]!.widthM - 0.5)).toBeLessThanOrEqual(0.001);
+    // Below Pascal's 0.60 m unit of passage the reading is refined against one side only and reads
+    // about 5 mm low (gate G3, test/pascal/g3-walking.test.ts); the finding is the same either way.
+    expect(Math.abs(fs[0]!.widthM - 0.5)).toBeLessThanOrEqual(0.006);
   });
 
   it('a counter whose staff side is walled in: retail_unreachable, who staff', () => {

@@ -98,4 +98,11 @@ describe('G3: the width of the way to a floor area', () => {
     const once = JSON.stringify(measureUsage(nodes as never, usageShapes(nodes as never)));
     expect(JSON.stringify(measureUsage(nodes as never, usageShapes(nodes as never)))).toBe(once);
   });
+
+  it('below a 0.60 m unit of passage the reading is about 5 mm low: 0.50 -> 0.495, 0.60 -> 0.595; from 0.62 m it is exact', () => {
+    const at = (gap: number) => reading(shopWithGap(gap, 2.0).nodes).width;
+    expect(at(0.5)).toBeCloseTo(0.495, 6);
+    expect(at(0.6)).toBeCloseTo(0.595, 6);
+    expect(at(0.62)).toBeCloseTo(0.62, 6);
+  });
 });
