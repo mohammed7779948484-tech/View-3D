@@ -156,3 +156,73 @@ test('a product whose size is unknown has a disabled Place button', async () => 
   await expect(unknown).toBeDisabled({ timeout: SLOW });
   await expect(pascal.locator('[data-testid="retail-products"] [data-product="nhf-c"] button', { hasText: label })).toBeEnabled();
 });
+
+const doors = (p: Page): Locator => p.locator('[data-testid="retail-doors"]');
+const m1Door = (p: Page): Locator => doors(p).locator('li[data-door="door_entrance"]'); // m1 opening "entrance" -> door node door_entrance
+
+test('doors: the m1 entrance door is checked, unchecking it is one undo step', async () => {
+  test.setTimeout(240_000);
+  const launched = await launchApp({ webgpu: true });
+  app = launched.app;
+  const pascal = await openProjectInPascal(app, launched.page, 'en');
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '11', { timeout: SLOW });
+
+  await expect(doors(pascal).locator('li')).toHaveCount(1, { timeout: SLOW });
+  const box = m1Door(pascal).getByRole('checkbox', { name: str('en', 'retail.entrance'), exact: true });
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await expect(box).not.toBeChecked();
+  await undo(pascal);
+  await expect(box).toBeChecked();
+});
+
+test('doors: a room without a door says so', async () => {
+  test.setTimeout(240_000);
+  const launched = await launchApp({ webgpu: true });
+  app = launched.app;
+  const opened = app.waitForEvent('window', { timeout: SLOW });
+  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
+  const pascal = await opened;
+  await expect(host(pascal)).toHaveAttribute('data-walls', '6', { timeout: SLOW });
+  await expect(doors(pascal)).toContainText(str('en', 'retail.noDoors'), { timeout: SLOW });
+  await expect(doors(pascal).locator('li')).toHaveCount(0);
+});
+
+test('layout options show their score and what could not be placed', async () => {
+  test.setTimeout(300_000);
+  const launched = await launchApp({ webgpu: true });
+  app = launched.app;
+  const pascal = await openProjectInPascal(app, launched.page, 'en');
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '11', { timeout: SLOW });
+  const layout = pascal.locator('[data-testid="retail-layout"]');
+  const input = layout.locator('input[type=number][data-product="nhf-g"][data-variant="default"]');
+  const propose = layout.getByRole('button', { name: str('en', 'retail.propose'), exact: true });
+  const option1 = layout.locator('li[data-option="1"]');
+
+  // Small quantity: everything fits, so no unplaced line.
+  await input.fill('1');
+  await propose.click();
+  await expect(option1).toBeVisible({ timeout: SLOW });
+  await expect(option1).toContainText(str('en', 'retail.score').split('{{')[0]!.trim());
+  await expect(option1).toContainText(/\d/);
+  await expect(option1).not.toContainText('Gondola 4 feet');
+
+  // Far too many for the room: something is left out and named.
+  await input.fill('40');
+  await propose.click();
+  await expect(option1).toContainText(str('en', 'retail.score').split('{{')[0]!.trim(), { timeout: SLOW });
+  await expect(option1).toContainText(/\d/);
+  await expect(option1).toContainText('Gondola 4 feet');
+  await expect(option1).toContainText('×');
+  await expect(option1.getByRole('button', { name: str('en', 'retail.applyOption', 1), exact: true })).toBeVisible();
+});
+
+test('Arabic: the entrance checkbox has the Arabic label', async () => {
+  test.setTimeout(240_000);
+  const launched = await launchApp({ webgpu: true });
+  app = launched.app;
+  await launched.page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ar');
+  const pascal = await openProjectInPascal(app, launched.page, 'ar');
+  await expect(host(pascal)).toHaveAttribute('data-fixtures', '11', { timeout: SLOW });
+  await expect(m1Door(pascal).getByRole('checkbox', { name: str('ar', 'retail.entrance'), exact: true })).toBeVisible({ timeout: SLOW });
+});
