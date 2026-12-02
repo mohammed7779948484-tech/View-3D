@@ -16,3 +16,4 @@ export type { LayoutItemRef, LayoutProposal } from './layout';
 export { fixtureFromPlacement } from './legacy-import';
 export { sceneFromScan } from './scan-scene';
 export type { ScanSource } from './scan-scene';
+export { RETAIL_TOOL_CONTRACTS } from './agent-tools';
