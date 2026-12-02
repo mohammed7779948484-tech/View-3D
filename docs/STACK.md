@@ -189,6 +189,13 @@ holds only the JPG/WebP originals for those. Where the texture images come from 
 They were in this branch for a day; the history was rewritten so that they never reach `main`.
 Textures are off (decision 0008).
 
+## Spiked in the Pascal-First gates (decision 0009, 2026-12-02)
+
+| Package | Version (date) | Licence | Evidence |
+|---|---|---|---|
+| @gltf-transform/core | 4.5.1 (2026-09-28) | MIT | Gate G7 (`test/spikes/g7-glb-contract.test.ts`): `NodeIO.readBinary` + `getBounds` measure a GLB from its vertices (a box with a lying min/max header still measures 1.2 m); refuses external buffers without fetching. Dev dependency until the model contract uses it in `src/`. Alternatives: our own GLB reader (trusts the header), three.js `GLTFLoader` (needs a DOM-like loader, used only as the test oracle). Risk: one dependency (`property-graph`) |
+| gltf-validator | 2.0.0-dev.3.10 (2024-10-22) | Apache-2.0 | Gate G7: the Khronos reference validator (Dart compiled to JS, no network unless an external-resource function is given) names `ACCESSOR_MIN_MISMATCH`/`MAX` on the lying box and errors on glTF 1.0. Dev dependency until used in `src/`. Risk: a "dev" version tag, but it is the one Khronos publishes; no type declarations |
+
 ## Spiked before adoption (Pascal editor)
 
 Tried on the owner's Windows laptop on 2026-11-12 (`decisions/0008-pascal-editor-foundation.md`).

@@ -22,6 +22,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
     "@iconify-json/carbon": "1.2.29",
     "@iconify-json/lucide": "1.2.150",
     "@iconify-json/mdi": "1.2.3",
@@ -48,6 +49,7 @@
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "fast-check": "4.10.2",
+    "gltf-validator": "2.0.0-dev.3.10",
     "i18next": "27.1.1",
     "immer": "11.2.10",
     "lucide-react": "1.66.0",
