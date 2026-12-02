@@ -9,16 +9,20 @@
 ## 2. Status
 | Step | Status | Note |
 |---|---|---|
-| 0 Pascal 1.1.4 -> 1.1.6 | next | `docs/UPGRADING_PASCAL.md`; re-verify 0009's API table |
-| 1 Gates G1-G8 | to do | results go in the table at the end of the plan |
-| 2 Retail extension | to do | `src/retail/`, `app/renderer/pascal/` |
-| 3 MCP proof + agent assessment | to do | |
-| 4 Pascal becomes the app, legacy retired | to do | only after gates |
+| 0 Pascal 1.1.4 -> 1.1.6 | done | `test/pascal/api.test.ts`; CI green on Ubuntu and Windows |
+| 1 Gates G1-G9 | done | results and classes in the plan's gate table; tests in `test/pascal/` and `test/spikes/g7-*`, `g8-*` |
+| 2 Retail extension | started | `src/retail/` holds product snapshots and fixture nodes (G1) |
+| 3 MCP proof + agent assessment | to do | G8 proved the in-process server on the live store |
+| 4 Pascal becomes the app, legacy retired | to do | only after the step 2 replacements |
 | 5 Outputs | to do | |
 | Open problem | NOTES question 22 | intermittent popErrorScope on Ubuntu CI |
 
 ## 3. Next step
-Step 0 of the plan, then the gates in order G1 (product as node) to G8 (MCP).
+Step 2.2: retail checks (`registerSceneCheck`) from G2 (exact footprints + polygon-boolean, door
+keep-outs with our numbers) and G3 (Usage Field readings on probe zones, entrance widened in the
+measuring copy). Gate findings that shape it: `planFootprintCorners` needs -rotation; Pascal's
+booleans snap to 0.1 mm; the Usage Field is ~0.1-0.25 s a measure (a validator, not a loop check);
+`duplicate_node` ids are random.
 
 ## 4. Waiting for the owner
 - Run Diagnostics > Test 3D speed on the laptop once, send a photo (30 fps proof).
