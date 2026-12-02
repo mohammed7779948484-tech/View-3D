@@ -98,8 +98,8 @@ test('the Pascal window has only the narrow bridge', async () => {
       process: typeof g.process,
     };
   });
-  expect(shape.keys).toEqual(['loadProject', 'saveScene']);
-  expect(shape.types).toEqual(['function', 'function']);
+  expect(shape.keys).toEqual(['loadCatalog', 'loadProject', 'saveScene']);
+  expect(shape.types).toEqual(['function', 'function', 'function']);
   expect(shape.view3d).toBe('undefined');
   expect(shape.require).toBe('undefined');
   expect(shape.process).toBe('undefined');
