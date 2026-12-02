@@ -11,18 +11,19 @@
 |---|---|---|
 | 0 Pascal 1.1.4 -> 1.1.6 | done | `test/pascal/api.test.ts`; CI green on Ubuntu and Windows |
 | 1 Gates G1-G9 | done | results and classes in the plan's gate table; tests in `test/pascal/` and `test/spikes/g7-*`, `g8-*` |
-| 2 Retail extension | started | `src/retail/` holds product snapshots and fixture nodes (G1) |
-| 3 MCP proof + agent assessment | to do | G8 proved the in-process server on the live store |
+| 2 Retail extension | done (logic) | `src/retail/`: snapshots, fixture nodes, geometric + walking findings, operations, layout on the scene (stale refused), legacy import, scan import; parity: 23 legacy violation cases and 6 scenarios agree. UI and worker wiring are step 4 |
+| 3 MCP proof + agent assessment | done in-process | `app/renderer/pascal/retail-mcp.ts` + `test/app/renderer/pascal/retail-mcp.test.ts`; assessment in NOTES. Electron transport (stdio/loopback) is step 4 |
 | 4 Pascal becomes the app, legacy retired | to do | only after the step 2 replacements |
 | 5 Outputs | to do | |
 | Open problem | NOTES question 22 | intermittent popErrorScope on Ubuntu CI |
 
 ## 3. Next step
-Step 2.2: retail checks (`registerSceneCheck`) from G2 (exact footprints + polygon-boolean, door
-keep-outs with our numbers) and G3 (Usage Field readings on probe zones, entrance widened in the
-measuring copy). Gate findings that shape it: `planFootprintCorners` needs -rotation; Pascal's
-booleans snap to 0.1 mm; the Usage Field is ~0.1-0.25 s a measure (a validator, not a loop check);
-`duplicate_node` ids are random.
+Step 4: the Pascal window opens and saves real projects (legacy files through `importLegacyDocument`),
+our panels (catalog, findings, layout options, scan review) as Pascal host panels in Arabic and English,
+the MCP server reachable on loopback from Electron's main; then retire the legacy editors and engines
+the gates marked "replace" (G2, G3, G6, G7), updating ARCHITECTURE.md and test/architecture each time.
+Known limits: the layout search still runs on src/layout + src/rules (G9 kept the retail objectives; its
+validity machinery is to move onto src/retail checks); the Usage Field reads ~5 mm low under 0.6 m.
 
 ## 4. Waiting for the owner
 - Run Diagnostics > Test 3D speed on the laptop once, send a photo (30 fps proof).
