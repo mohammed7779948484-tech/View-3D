@@ -1,10 +1,11 @@
 # Handoff: Pascal-First
 
 ## 1. Where we are
-- Milestones 1 to 3 merged (PRs 1-5 on `main`). Pascal 1.1.4 runs as a preview window (0008 phase 1).
-- Owner decision 2026-12-02: Pascal-First (`docs/decisions/0009-pascal-first-architecture.md`).
-  Plan: `docs/plans/pascal-first-plan.md`. Branch `claude/laughing-ride-nffnxq`.
-- Last commit: the 0009 documentation (see `git log -1`). No code changed yet.
+- Milestones 1 to 3 merged (PRs 1-5 on `main`). Owner decision 2026-12-02: Pascal-First (`docs/decisions/0009-pascal-first-architecture.md`).
+  Plan: `docs/plans/pascal-first-plan.md`. Branch `claude/laughing-ride-nffnxq`, draft PR 6.
+- Done on this branch: Pascal 1.1.6, gates G1-G9 (results table at the end of the plan), the retail extension
+  (`src/retail/`), the MCP proof (`app/renderer/pascal/retail-mcp.ts`), and the first step 4 increments: the
+  project opens and saves in Pascal's window, with our retail panel (findings, products, layout) in Arabic and English.
 
 ## 2. Status
 | Step | Status | Note |
