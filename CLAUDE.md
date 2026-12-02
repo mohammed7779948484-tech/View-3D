@@ -46,6 +46,9 @@ pnpm snapshots:png      # render the snapshots to snapshots-png/ (not committed)
 - Research before each meaningful technical step: focused Context7 queries (one concern each);
   where Context7 is silent, the installed package's exports, `.d.ts`, source and tests. Use only
   APIs publicly exported by the installed version, proven by a spike test (0009).
+- Use Context7 while writing code, not only for research: look up each unfamiliar function's exact
+  signature, parameters, units, return shape and usage before calling it, and look for related,
+  more advanced functions. Never write a call from memory or by guessing.
 - Replace a subsystem only after a gate test on hand-worked ground truth; then delete the old code
   (0009, "Evidence-based replacement"). Pascal's residential defaults never replace our retail
   thresholds silently.

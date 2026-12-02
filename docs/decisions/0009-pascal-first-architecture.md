@@ -44,6 +44,13 @@ rendering, UI, serialization, import/export):
 3. Confirm the API is **publicly exported in the installed version** and runs (a spike test).
    Documentation for Pascal's main branch may describe APIs we do not have.
 
+Context7 is a coding tool, not only a research tool. Query it **while writing each call**: the
+exact signature, parameters and units, return shape, refusal codes, defaults and recommended
+usage pattern, so the code is written right the first time. Each query also looks for related or
+more advanced functions that do the job better (a batch form, a detached-snapshot variant, a
+hook already wired to the store). No call to an unfamiliar API is written from memory or guessed;
+when Context7 lacks it, the installed `.d.ts` and source are the reference.
+
 ## Native systems to build on (verified public in 1.1.4; re-verify after the 1.1.6 upgrade)
 
 | Need | Pascal entry point |
