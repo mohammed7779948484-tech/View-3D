@@ -1,6 +1,8 @@
 # 0001 Units and precision
 
-**Status:** accepted (2026-11-10)
+**Status:** accepted (2026-11-10). Superseded in part by `0009` (2026-12-02): the Pascal scene (metres) is the only
+editable geometry and no second micrometre document is kept; integer micrometres remain for the catalog and product
+snapshots, and for legacy `src/` code until it is retired; exact geometry stays only where a gate proves it necessary.
 
 **Decision.** Every length in the design document is an integer number of micrometres (µm).
 Rotation is an integer number of micro-degrees. A value also keeps what the owner typed

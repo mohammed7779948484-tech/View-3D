@@ -6,17 +6,28 @@ enforces the import rules below.
 
 ## 1. The idea in one picture
 
+Target (Pascal-First, `decisions/0009`, `plans/pascal-first-plan.md`):
+
 ```
-            design document (JSON, integer micrometres)      <- the single source of truth
-                               |
-   +---------------+-----------+-----------+----------------+
-   |               |                       |                |
- rules          layout                 render-svg      (later) 3D view, PDF, BOM
- "is it valid?"  "place it for me"      "draw it"        all read the same document
+   Pascal scene graph (metres)  <- the only editable geometry      catalog + project product
+   walls, openings, columns, fixture nodes                         snapshots <- the only product specs
+        |                                                                   |
+        +---- Pascal native: editor, floorplan, WebGPU viewer, history, Usage Field, Spatial Grid,
+        |     Layout Clearance, floorItemFit, verifyScene, agent operations, MCP, exports
+        |
+        +---- src/retail (ours, pure): product -> node, retail checks (registerSceneCheck,
+              placementNotice), shared operations, retail layout search, import normalization, BOM
 ```
 
-Nothing keeps its own copy of the layout. The 2D plan, the 3D view, the bill of materials and
-every export are computed from the document each time. Editing means producing a new document.
+Nothing keeps its own copy of the layout: findings, layout options, plans, BOM and exports are
+derived from the scene and the snapshots each time.
+
+**Transition.** Sections 2 to 9 describe the code as it is today: the legacy integer-micrometre
+design document with `editor-2d` and `view-3d`. They stay valid until each part is retired by a
+gate of the plan; every retirement updates this file and `test/architecture` in the same change.
+Where they conflict with 0009 for new code, 0009 wins: new retail logic goes in `src/retail/`
+(imports `@pascal-app/core` public subpaths, `src/catalog`, `src/rules/config.ts`; no React, no
+Electron), its UI in `app/renderer/pascal/`.
 
 ## 2. Module map
 

@@ -1,6 +1,9 @@
 # 0008 Pascal Editor packages as the 2D/3D editing layer
 
 **Status:** accepted (the owner, 2026-11-13; his answers to NOTES questions 18 to 20 are below).
+**Revised by `0009` (2026-12-02):** answer 1 (a micrometre document derived from the scene) and phases 3 to 5 are
+replaced by Pascal-First: the scene is the only geometry, product snapshots the only specifications, and the work
+follows `../plans/pascal-first-plan.md`. Phase 1 and answers 2 and 3 stand.
 Proposed 2026-11-12. **Phase 1 done** (2026-11-13, see "Phase 1 as built"); phases 2 to 5 to
 come. Reverses "our own editor" (`../plans/M2-M4-plan.md` section 4). Upgrading Pascal:
 `../UPGRADING_PASCAL.md`.

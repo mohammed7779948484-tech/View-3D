@@ -16,7 +16,8 @@ Steps:
    Playwright for the app. `test/` mirrors `src/`; rooms and synthetic products go in
    `test/fixtures`, marked `testOnly`. A new validity rule also gets a case in `test/oracle`,
    which shares no code with `src/geometry`, `src/rules` or `src/layout`.
-3. Follow the project rules: integer micrometres, no `Math.random`, no `Date`, exact expected
+3. Follow the project rules: Pascal scene in metres with the stated tolerance, catalog sizes in integer
+   micrometres, ground truth worked out by hand (decisions/0009), no `Math.random`, no `Date`, exact expected
    values worked out by hand (never copied from the code under test). Never invent a product
    dimension or price.
 4. Run them (`pnpm typecheck`, then the new test files) and show they fail for the right reason:

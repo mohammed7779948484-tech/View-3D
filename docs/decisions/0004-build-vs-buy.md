@@ -1,6 +1,7 @@
 # 0004 Build versus buy
 
-**Status:** accepted for Milestone 1; revisited per milestone
+**Status:** superseded by `0009-pascal-first-architecture.md` (2026-12-02): native Pascal first, then extended Pascal,
+then a free library, then our own code. Kept as the record of the Milestone 1 choices.
 
 **Rule.** Take a library when it fits and saves real effort. Write our own when the libraries
 do not fit, are too heavy, or cost more than they save. Record both in `../STACK.md`.

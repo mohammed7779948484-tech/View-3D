@@ -1,5 +1,8 @@
 # Plan for Milestones 2, 3 and 4
 
+> **History.** Milestones 2 and 3 are done. Everything not yet built here (section 3 outputs, section 4 editing
+> layer) is replaced by `pascal-first-plan.md` (`../decisions/0009`).
+
 **Status:** proposal, updated with the owner's decisions of 2026-11-11. Nothing here is built.
 Milestone 2 does not start until the owner approves this plan.
 

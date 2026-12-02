@@ -223,6 +223,9 @@ is derived from it (principle 3); until phase 3 both exist side by side.
 
 ## Built ourselves (and why)
 
+Milestone 1 record. Under `decisions/0009` each row is re-judged by a gate of
+`plans/pascal-first-plan.md` against Pascal's native systems and replaced when the gate passes.
+
 | Capability | Why build |
 |---|---|
 | Units and exact integer math | Twenty lines; no library models "integer micrometres plus the value as typed" |

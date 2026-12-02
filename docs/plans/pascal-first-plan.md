@@ -1,0 +1,102 @@
+# Plan: Pascal-First View-3D
+
+**Status:** accepted 2026-12-02 (`../decisions/0009-pascal-first-architecture.md`). Replaces the
+remaining parts of `M2-M4-plan.md` (Milestones 2 and 3 are done; its section 3 "outputs" is
+redone here as step 6). Work on one branch, small coherent commits, test first, CI green on Ubuntu
+and Windows after every step.
+
+Every step starts with the research workflow of 0009 (focused Context7 queries; the installed
+package's exports, declarations and source where Context7 is silent) and ends with evidence from a
+tool run. Gates are implementation steps, not reports: each gate's result is a row in the table at
+the end of this file and decides what the next step builds.
+
+## Step 0. Pascal 1.1.6
+
+Upgrade `core`, `viewer`, `editor`, `nodes` from 1.1.4 to 1.1.6 in one exact-version command,
+following `../UPGRADING_PASCAL.md` (changelog, assets, icons, remote URLs, caches, `.d.ts` shim,
+WebGPU gate test). Re-check that every API in 0009's table is still public.
+**Done when:** typecheck, Vitest, e2e and the packaged-app Pascal tests are green; one copy of each
+package; no `next`; no remote request. Also fix NOTES question 22 (popErrorScope) if 1.1.6 does not.
+
+## Step 1. Gates (spike tests in `test/spikes/` or `test/pascal/`, existing Vitest/Playwright only)
+
+Ground truth: hand-worked cases in `test/oracle` style plus the existing scenarios (L-shaped,
+angled entrance, columns, rotated shop, real products). Each gate states resolution, approximation
+and tolerance separately and classifies the subsystem (replace / extend / retain).
+
+| Gate | Pascal side | Compared with |
+|---|---|---|
+| G1 Product as node | native `ItemNode` holding product id, variant id, revision; size derived from the snapshot; schema, store, undo, save/load, Usage Field, Spatial Grid, Layout Clearance and rendering all read it | `src/core` Product/Placement, `src/catalog` |
+| G2 Footprints and collisions | `plan-footprint`, `findItemItemCollisions`, `canPlaceOnFloorFootprints`, `floorItemFit`, `collectDoorKeepouts` (rotated fixtures in angled shops: AABB versus true footprint) | `src/geometry` rect/overlap, `validateLayout` overlap/outside/column/blocked-door |
+| G3 Walking access | `measureUsage`/`usageShapes`/`usageIssues` with `setSdfChecks(true)`; our thresholds applied to its measured widths: secondary aisle, main aisle to checkout, every customer and staff zone, several entrances | `walkingViolations`, `accessZones` |
+| G4 Candidate search | `generatePlacementCandidates`, `findValidPlacement`, `classifyPlacement`, `createSnapshotSpatialGrid` on a detached scene; speed and determinism | `src/layout` phases and `src/layout/state.ts` checks |
+| G5 Measurements | `@pascal-app/lingo` | `test/core/length-input` tables (ft-in, fractions, Arabic digits) |
+| G6 Scene operations | agent operations / `apply_patch` semantics: one undo step, refusals, save and reopen byte-stable, deterministic | `app/renderer/state` |
+| G7 GLB contract | glTF Transform (`readBinary`, `getBounds`) + Khronos gltf-validator | `src/model-contract` tests |
+| G8 Local MCP | `@pascal-app/mcp` (same version) on stdio/loopback, offline, Windows; routed to the app's live scene | none (new) |
+
+## Step 2. Retail extension on Pascal
+
+Code: pure retail logic in `src/retail/` (imports Pascal core public subpaths and our `src/catalog`,
+`src/rules/config.ts`; no React, no Electron); UI in `app/renderer/pascal/`.
+
+1. **Products** (G1): catalog -> project product snapshot -> fixture node. Unknown size, product or
+   price cannot be placed, by UI or agent. Catalog edits never change a saved project.
+2. **Retail checks**: our thresholds and rules as `registerSceneCheck` + `placementNotice`, built on
+   G2/G3 results; findings in Arabic and English by code (`app/renderer/i18n`).
+3. **Shared operations**: place, move, rotate (quarter turn to the nearest wall), duplicate, delete,
+   snap to wall / back to back, as agent operations used by the UI and MCP. Business rules enforced
+   inside them.
+4. **Layout**: the retail search (`0003`: checkout block, wall units, island rows, ranking, score
+   explained) rebuilt on G4's candidate and spatial APIs; runs on a detached snapshot in the worker;
+   result applied as one undoable change to retail fixtures only; stale proposals refused (room
+   geometry, product revisions, config).
+5. **Import** (0009 decision 5): normalized floorplan model; RoomTrace adapter; scene built with
+   Pascal room/wall/opening operations; review screen, warnings and provenance kept; doors only from
+   reliable data or the owner's review.
+6. **Legacy projects**: one importer from the old design-document JSON to a Pascal scene + product
+   snapshots, so the owner's saved files still open.
+
+**Done when:** every legacy layout scenario reproduces its option 1 (fixtures placed, complete
+checkout block, no violation) within the gate's stated tolerance, deterministically, and the
+oracle agrees.
+
+## Step 3. MCP proof and agent assessment
+
+Scripted local calls (a Vitest or Playwright test, no model): read the real catalog; place, move,
+rotate, delete; receive retail findings; generate and apply a layout; undo; save and reopen; all on
+the app's live scene. Then a short written assessment (in `../NOTES.md`) of Pascal's agent
+infrastructure, AI Layout Studio, SceneSmith, OpenPlan3D and Aedifex: licence, what is reusable,
+what not. No assistant is built.
+
+## Step 4. Pascal becomes the app
+
+Start screen opens the project in Pascal (in the main window or its window, whichever the CSP and
+security tests allow); our panels (catalog, products, layout options, findings, import review) as
+Pascal host panels/views, Arabic and English; save/open through `app/main` dialogs.
+Then retire, each only after its gate and Step 2 replacement are green: `app/renderer/editor-2d`,
+`app/renderer/view-3d`, `app/renderer/state`, the old document path in `app/renderer/storage`, and
+the parts of `src/geometry`, `src/rules`, `src/layout`, `src/render-svg`, `src/model-contract` and
+`src/core` the gates marked "replace". Update `ARCHITECTURE.md` and `test/architecture` with each
+removal.
+
+## Step 5. Outputs (former M4)
+
+Pascal-native first: floorplan PDF and sheets, snapshot images (`createSnapshotPipeline`), GLB/USDZ.
+Ours only where missing: bill of materials and quote from the product snapshots (integer cents,
+unverified and unknown prices marked, never summed silently); Arabic sheet through Electron
+`printToPDF` where Pascal's PDF cannot shape Arabic.
+
+## Final acceptance
+
+- The unsigned Windows installer installs and runs offline; the owner draws or imports a shop,
+  places real products by hand or automatically, sees retail findings, undoes, saves, reopens and
+  exports, in Arabic or English.
+- No legacy editor or second geometry engine remains in production.
+- Vitest, e2e (also against the packaged app) and CI on Ubuntu and Windows are green.
+
+## Gate results
+
+| Gate | Result | Class | Evidence |
+|---|---|---|---|
+| (filled in as each gate runs) | | | |
