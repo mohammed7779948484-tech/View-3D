@@ -5,7 +5,7 @@
 replaced by Pascal-First: the scene is the only geometry, product snapshots the only specifications, and the work
 follows `../plans/pascal-first-plan.md`. Phase 1 and answers 2 and 3 stand.
 Proposed 2026-11-12. **Phase 1 done** (2026-11-13, see "Phase 1 as built"); phases 2 to 5 to
-come. Reverses "our own editor" (`../plans/M2-M4-plan.md` section 4). Upgrading Pascal:
+come. Reverses "our own editor" (the former Milestone 2-4 plan, section 4; in git history). Upgrading Pascal:
 `../UPGRADING_PASCAL.md`.
 
 **Decision.** Use Pascal Editor's published npm packages (`@pascal-app/core`, `viewer`, `editor`,

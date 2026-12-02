@@ -219,8 +219,7 @@ must be bundled (details and gotchas in 0008).
 
 Risks: 1.1.4 was published on the day of the trial (1.1.0 two days earlier); the editor is
 compiled from source by our build; a second model (Pascal's scene, floating-point metres) beside
-our integer-micrometre document. The owner decided on 2026-11-13: the scene is edited, the document
-is derived from it (principle 3); until phase 3 both exist side by side.
+our integer-micrometre document. Resolved by `decisions/0009`: the scene is the only geometry.
 
 ### Alternatives dropped
 
@@ -270,13 +269,11 @@ jwynia/agent-skills `e02ec7e` (electron-best-practices); vercel-labs/agent-skill
 `0b75b58`; CloudAI-X/threejs-skills `0e18186` (threejs-react-three-fiber). Instructions for the
 agent only; nothing is imported by `src/` or `test/`. Project docs win over them (`CLAUDE.md`).
 
-## Proposed for later milestones (not adopted until spiked)
+## Proposed for later steps (not adopted until spiked)
 
 | Capability | Proposal | Alternatives |
 |---|---|---|
-| 2D editor | Plain SVG + React | react-konva 19.3 (fallback), pixi.js 8 (258 kB gz), fabric 7, tldraw 5 (not free in production) |
-| PDF | Electron/Chromium `printToPDF` from our own HTML + SVG sheet (Chromium shapes Arabic and handles RTL) | Fallback only: pdfkit 0.20 + bidi-js + embedded Arabic font, or jspdf 4.2 + svg2pdf.js |
-| Scan import (DXF fallback) | Deferred (owner 2026-11-11): no DXF reader until a real DXF sample from a chosen scan app exists | dxf-parser 1.1.2 (last published 2022-06) |
-| UI kit | Not adopted for M3 (owner 2026-11-11): plain CSS with logical properties and the native `<dialog>` | shadcn + Radix + Tailwind 4, Mantine 9, MUI 9 |
+| PDF | Pascal's floorplan PDF first; Electron `printToPDF` from our HTML + SVG for Arabic sheets (Chromium shapes Arabic) | @react-pdf/renderer (bidi via bidi-js), pdfkit + bidi-js |
+| Scan import (DXF) | No DXF reader until a real DXF sample from a scan app exists (owner 2026-11-11) | dxf-parser 1.1.2 (last published 2022-06) |
 
 Removed from V1 on 2026-11-11 (owner decision, see `decisions/0007-local-electron-desktop-app.md`): vite-plugin-pwa / serwist, IndexedDB outbox, File System Access API, a QR library, any hosting.
