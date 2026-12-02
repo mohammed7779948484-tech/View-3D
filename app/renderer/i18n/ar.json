@@ -532,6 +532,11 @@
       "retail_unreachable": "لا يمكن الوصول إلى {{names}} من المدخل.",
       "retail_main_aisle": "الممر الرئيسي من المدخل إلى {{names}} ضيق جداً."
     },
-    "noOption": "لا يمكن توزيع هذه الغرفة: {{reasons}}"
+    "noOption": "لا يمكن توزيع هذه الغرفة: {{reasons}}",
+    "entrance": "مدخل",
+    "noDoors": "لا يوجد باب بعد: أضف باباً بأداة الباب في Pascal.",
+    "doorsTitle": "الأبواب",
+    "score": "النتيجة {{score}}",
+    "unplaced": "{{name}} × {{quantity}} لم يوضع"
   }
 }

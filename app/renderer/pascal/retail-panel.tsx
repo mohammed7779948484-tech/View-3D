@@ -87,6 +87,19 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
       apply(operations.apply_layout(nodes as never, { key: proposal.key, items: proposal.items, changes: option.changes }, { activeLevelId: spot?.levelId ?? null }).changes);
     });
 
+  type DoorNode = { id: string; name?: string; metadata?: Record<string, unknown> };
+  const doors = Object.keys(nodes)
+    .sort()
+    .map((id) => nodes[id] as unknown as DoorNode & { type: string })
+    .filter((n) => n.type === 'door');
+  const isEntrance = (door: DoorNode): boolean => (door.metadata?.['retail'] as { entrance?: unknown } | undefined)?.entrance === true;
+  /** One undo step: the door's metadata.retail.entrance, nothing else of the door. */
+  const markEntrance = (door: DoorNode, entrance: boolean): void =>
+    run(() => {
+      const metadata = door.metadata ?? {};
+      const retail = (metadata['retail'] ?? {}) as Record<string, unknown>;
+      apply({ update: [{ id: door.id, data: { metadata: { ...metadata, retail: { ...retail, entrance } } } as never }] });
+    });
   const placeable = (v: Product['variants'][number]): boolean => v.widthUm !== null && v.depthUm !== null && v.heightUm !== null;
   const dir = i18n.dir();
   return (
@@ -122,6 +135,21 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
           )}
         </ul>
       </section>
+      <section data-testid="retail-doors">
+        <h3>{t('retail.doorsTitle')}</h3>
+        {doors.length === 0 && <p>{t('retail.noDoors')}</p>}
+        <ul>
+          {doors.map((door) => (
+            <li key={door.id} data-door={door.id}>
+              <bdi>{door.name ?? door.id}</bdi>{' '}
+              <label>
+                <input type="checkbox" checked={isEntrance(door)} onChange={(event) => markEntrance(door, event.currentTarget.checked)} />{' '}
+                {t('retail.entrance')}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section data-testid="retail-layout">
         <h3>{t('retail.layoutTitle')}</h3>
         <ul>
@@ -148,11 +176,19 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
         <button type="button" onClick={propose}>
           {t('retail.propose')}
         </button>
-        {proposal?.options.map((option) => (
-          <button key={option.rank} type="button" onClick={() => applyOption(option)}>
-            {t('retail.applyOption', { n: option.rank })}
-          </button>
-        ))}
+        <ol>
+          {proposal?.options.map((option) => (
+            <li key={option.rank} data-option={option.rank}>
+              <button type="button" onClick={() => applyOption(option)}>
+                {t('retail.applyOption', { n: option.rank })}
+              </button>{' '}
+              <span>{t('retail.score', { score: Math.round(option.score) })}</span>
+              {option.unplaced.map((u) => (
+                <div key={`${u.productId}/${u.variantId}`}>{t('retail.unplaced', { name: u.name, quantity: u.quantity })}</div>
+              ))}
+            </li>
+          ))}
+        </ol>
       </section>
     </aside>
   );

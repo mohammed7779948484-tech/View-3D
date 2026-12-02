@@ -532,6 +532,11 @@
       "retail_unreachable": "{{names}} cannot be reached from the entrance.",
       "retail_main_aisle": "The main aisle from the entrance to {{names}} is too narrow."
     },
-    "noOption": "No layout is possible for this room: {{reasons}}"
+    "noOption": "No layout is possible for this room: {{reasons}}",
+    "entrance": "Entrance",
+    "noDoors": "No door yet: add one with Pascal's door tool.",
+    "doorsTitle": "Doors",
+    "score": "Score {{score}}",
+    "unplaced": "{{name}} × {{quantity}} not placed"
   }
 }
