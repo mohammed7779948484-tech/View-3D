@@ -43,17 +43,21 @@ function nextFixtureId(nodes: Nodes): string {
   for (let n = 1; ; n++) if (nodes[`${FIXTURE_ID_PREFIX}${n}`] === undefined) return `${FIXTURE_ID_PREFIX}${n}`;
 }
 
-type Wall = { id: string; start: Vec; u: Vec; n: Vec; length: number; half: number };
+/** A wall line, its unit direction and left normal, and its body across it from `lo` to `hi` along that normal. */
+type Wall = { id: string; start: Vec; u: Vec; n: Vec; length: number; lo: number; hi: number };
 function wallsOf(nodes: Nodes): Wall[] {
   const out: Wall[] = [];
   for (const node of sorted(nodes)) {
-    const w = node as AnyNode & { start?: Vec; end?: Vec; thickness?: number };
+    const w = node as AnyNode & { start?: Vec; end?: Vec; thickness?: number; justification?: 'a' | 'b' };
     if (node.type !== 'wall' || !w.start || !w.end) continue;
     const d: Vec = [w.end[0] - w.start[0], w.end[1] - w.start[1]];
     const length = Math.hypot(d[0], d[1]);
     if (length === 0) continue;
     const u: Vec = [d[0] / length, d[1] / length];
-    out.push({ id: node.id, start: w.start, u, n: [-u[1], u[0]], length, half: (w.thickness ?? DEFAULT_WALL_THICKNESS_M) / 2 });
+    const th = w.thickness ?? DEFAULT_WALL_THICKNESS_M;
+    // Pascal: no justification centres the body; 'a' puts it on the left of start -> end, 'b' on the right.
+    const [lo, hi] = w.justification === 'a' ? [0, th] : w.justification === 'b' ? [-th, 0] : [-th / 2, th / 2];
+    out.push({ id: node.id, start: w.start, u, n: [-u[1], u[0]], length, lo, hi });
   }
   return out;
 }
@@ -73,11 +77,13 @@ function wallSnap(nodes: Nodes, x: number, z: number, depth: number, config: Pla
   let best: { gap: number; pose: { x: number; z: number; theta: number } } | null = null;
   for (const w of wallsOf(nodes)) {
     const c: Vec = [x, z];
-    const gap = toWall(w, c) - w.half - depth / 2;
-    if (gap > reach || (best !== null && gap >= best.gap)) continue;
-    const side = across(w, c) >= 0 ? 1 : -1;
+    const side = across(w, c) >= w.hi ? 1 : across(w, c) <= w.lo ? -1 : across(w, c) >= (w.lo + w.hi) / 2 ? 1 : -1;
+    const face = side > 0 ? w.hi : w.lo;
     const t = along(w, c);
-    const off = side * (w.half + depth / 2);
+    const inside = t >= 0 && t <= w.length;
+    const gap = (inside ? Math.abs(across(w, c) - face) : toWall(w, c)) - depth / 2;
+    if (gap > reach || (best !== null && gap >= best.gap)) continue;
+    const off = face + side * (depth / 2);
     const front: Vec = [w.n[0] * side, w.n[1] * side];
     best = { gap, pose: { x: w.start[0] + w.u[0] * t + w.n[0] * off, z: w.start[1] + w.u[1] * t + w.n[1] * off, theta: zero(Math.atan2(front[0], front[1])) } };
   }

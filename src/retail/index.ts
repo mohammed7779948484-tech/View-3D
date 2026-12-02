@@ -9,3 +9,5 @@ export { fixtureAccessZones, walkingFindings } from './walking';
 export type { AccessZone, WalkingFinding, WalkingFindingType } from './walking';
 export { projectSnapshots, retailOperations } from './operations';
 export type { RetailOperations } from './operations';
+export { importLegacyDocument } from './legacy-import';
+export type { ImportWarning, UnplacedFixture } from './legacy-import';

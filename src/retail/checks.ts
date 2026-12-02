@@ -5,7 +5,7 @@
  * Field's prisms. Only fixtures (items with `metadata.retail`) are judged. Deterministic.
  */
 import type { AnyNode, ItemNode } from '@pascal-app/core';
-import { collectDoorKeepouts, registerSceneCheck } from '@pascal-app/core/agent-operations';
+import { registerSceneCheck } from '@pascal-app/core/agent-operations';
 import { planFootprintCorners } from '@pascal-app/core/plan-footprint';
 import { area, containsPoint, difference, intersection, union } from '@pascal-app/core/polygon-boolean';
 import { usageShapes } from '@pascal-app/core/usage-field';
@@ -13,7 +13,7 @@ import { defaultConfig } from '../rules/index';
 import type { PlanningConfig } from '../rules/index';
 import { fixtureRefOf, fixtureSizeProblem } from './fixture-node';
 import type { ProductSnapshot } from './product-snapshot';
-import { walkingFindings } from './walking';
+import { fixtureAccessZones, walkingFindings } from './walking';
 
 export type RetailFindingType =
   | 'retail_unknown_product'
@@ -24,7 +24,8 @@ export type RetailFindingType =
   | 'retail_blocked_door'
   | 'retail_decompression'
   | 'retail_window_blocked'
-  | 'retail_not_on_wall';
+  | 'retail_not_on_wall'
+  | 'retail_access_blocked';
 export type RetailFinding = { type: RetailFindingType; message: string; severity: 'warning'; nodeIds: string[] };
 
 type Ring = [number, number][];
@@ -51,7 +52,8 @@ function finding(type: RetailFindingType, nodeIds: string[], message: string): R
 }
 
 type Vec = [number, number];
-type WallLine = { id: string; start: Vec; end: Vec; halfThickness: number };
+/** A wall's centre-or-face line and its body across it: from `lo` to `hi` along the left normal. */
+type WallLine = { id: string; start: Vec; end: Vec; halfThickness: number; lo: number; hi: number };
 /** Pascal's default wall thickness when a wall node does not state one (m). */
 const DEFAULT_WALL_THICKNESS_M = 0.1;
 
@@ -59,9 +61,12 @@ const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]];
 const dot = (a: Vec, b: Vec): number => a[0] * b[0] + a[1] * b[1];
 
 function wallLine(n: AnyNode): WallLine | null {
-  const w = n as AnyNode & { start?: Vec; end?: Vec; thickness?: number };
+  const w = n as AnyNode & { start?: Vec; end?: Vec; thickness?: number; justification?: 'a' | 'b' };
   if (n.type !== 'wall' || !w.start || !w.end) return null;
-  return { id: n.id, start: w.start, end: w.end, halfThickness: (w.thickness ?? DEFAULT_WALL_THICKNESS_M) / 2 };
+  const t = w.thickness ?? DEFAULT_WALL_THICKNESS_M;
+  // Pascal: no justification centres the body; 'a' puts it on the left of start -> end, 'b' on the right.
+  const [lo, hi] = w.justification === 'a' ? [0, t] : w.justification === 'b' ? [-t, 0] : [-t / 2, t / 2];
+  return { id: n.id, start: w.start, end: w.end, halfThickness: t / 2, lo, hi };
 }
 
 /** The wall's unit direction and left normal. */
@@ -70,6 +75,23 @@ function frame(w: WallLine): { u: Vec; n: Vec; length: number } {
   const length = Math.hypot(d[0], d[1]);
   const u: Vec = [d[0] / length, d[1] / length];
   return { u, n: [-u[1], u[0]], length };
+}
+
+/** A rectangle (4 corners) shrunk by `inset` on each side. */
+function planShrink(ring: readonly Vec[], inset: number): Ring {
+  const c: Vec = [(ring[0]![0] + ring[2]![0]) / 2, (ring[0]![1] + ring[2]![1]) / 2];
+  const e0: Vec = sub(ring[1]!, ring[0]!);
+  const e1: Vec = sub(ring[3]!, ring[0]!);
+  const l0 = Math.hypot(e0[0], e0[1]);
+  const l1 = Math.hypot(e1[0], e1[1]);
+  const h0 = Math.max(0, l0 / 2 - inset) / l0;
+  const h1 = Math.max(0, l1 / 2 - inset) / l1;
+  return [
+    [c[0] - e0[0] * h0 - e1[0] * h1, c[1] - e0[1] * h0 - e1[1] * h1],
+    [c[0] + e0[0] * h0 - e1[0] * h1, c[1] + e0[1] * h0 - e1[1] * h1],
+    [c[0] + e0[0] * h0 + e1[0] * h1, c[1] + e0[1] * h0 + e1[1] * h1],
+    [c[0] - e0[0] * h0 + e1[0] * h1, c[1] - e0[1] * h0 + e1[1] * h1],
+  ];
 }
 
 /** Distance from p to segment a-b. */
@@ -112,6 +134,12 @@ export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot
     if (problem) out.push(finding(problem.code === 'size-edited' ? 'retail_size_edited' : 'retail_unknown_product', [f.id], problem.message));
   }
 
+  // Placements the project could not place (a missing product or size): flagged, never drawn.
+  const site = all.find((n) => n.type === 'site');
+  const unplaced = (site?.metadata as { retail?: { unplaced?: { placementId: string; productId: string; variantId: string }[] } } | undefined)?.retail?.unplaced ?? [];
+  for (const u of unplaced)
+    out.push(finding('retail_unknown_product', [`item_${u.placementId}`], `Placement ${u.placementId} names ${u.productId} / ${u.variantId}, which this project has no size for; it is not placed.`));
+
   // Fixture against fixture, on the same level.
   for (let i = 0; i < fixtures.length; i++) {
     for (let j = i + 1; j < fixtures.length; j++) {
@@ -147,18 +175,20 @@ export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot
     for (const columnId of hit) out.push(finding('retail_column', [f.id, columnId], `${label(f)} stands on column ${columnId}.`));
   }
 
-  // Fixture against a door's keep-out, with our approach depth and latch-side space.
-  const keepouts = collectDoorKeepouts(all, {
-    clearDepth: config.doorApproachDepthUm * M_PER_UM,
-    sidePad: config.doorLatchSideUm * M_PER_UM,
-  });
+  // Access zones (the floor in front of, or behind, a fixture) covered by a wall, a column or another fixture.
   for (const f of fixtures) {
-    const fp = fixtureFootprint(f, TOLERANCE_M);
-    for (const k of keepouts) {
-      if (k.levelId && k.levelId !== levelOf(f)) continue;
-      const { minX, maxX, minZ, maxZ } = k.aabb;
-      const rect: Ring = [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]];
-      if (shares(fp, rect)) out.push(finding('retail_blocked_door', [f.id, k.doorId], `${label(f)} stands in the clear space of door ${k.doorId}.`));
+    const ref = fixtureRefOf(f)!;
+    const snapshot = snapshots.find((s) => s.productId === ref.productId && s.revision === ref.revision);
+    if (!snapshot) continue;
+    const zones = zonesByLevel.get(levelOf(f));
+    const room = zones ? union(zones as never) : null;
+    for (const zone of fixtureAccessZones(f, snapshot, config)) {
+      const ring = planShrink(zone.ring, TOLERANCE_M);
+      const byWall = room !== null && area(difference(ring as never, room as never)) > 0;
+      const byColumn = columns.some((c) => c.levelId === levelOf(f) && shares(ring, c.outer));
+      const byFixture = fixtures.some((g) => g !== f && levelOf(g) === levelOf(f) && shares(ring, fixtureFootprint(g, 0)));
+      if (byWall || byColumn || byFixture)
+        out.push(finding('retail_access_blocked', [f.id], `The ${zone.who === 'staff' ? 'staff' : 'customer'} space at the ${zone.side} of ${label(f)} is blocked by ${byWall ? 'a wall' : byColumn ? 'a column' : 'another fixture'}.`));
     }
   }
 
@@ -179,11 +209,24 @@ export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot
     const to = centre + o.width / 2;
     const { u, n: left } = frame(wall);
     if (n.type === 'door') {
-      if ((n.metadata as { retail?: { entrance?: unknown } })?.retail?.entrance !== true) continue;
       const zones = zonesByLevel.get(levelId) ?? [];
       const mid: Vec = [wall.start[0] + u[0] * centre, wall.start[1] + u[1] * centre];
-      const probe: Vec = [mid[0] + left[0] * (wall.halfThickness + TOLERANCE_M), mid[1] + left[1] * (wall.halfThickness + TOLERANCE_M)];
-      const inward: Vec = containsPoint(union(zones as never), probe) ? left : [-left[0], -left[1]];
+      const probe: Vec = [mid[0] + left[0] * (wall.hi + TOLERANCE_M), mid[1] + left[1] * (wall.hi + TOLERANCE_M)];
+      const roomOnLeft = containsPoint(union(zones as never), probe);
+      const inward: Vec = roomOnLeft ? left : [-left[0], -left[1]];
+      // The approach (ADA 404.2.4): the opening, plus the latch side when the leaf swings into the room,
+      // our approach depth into the room. Hinge and swing as Pascal's door reads them (`hungOf`): hinge
+      // 'left' is the jamb at the wall-start end; 'inward' swings to the wall's left; a turned door flips both.
+      const d = n as AnyNode & { hingesSide?: 'left' | 'right'; swingDirection?: 'inward' | 'outward'; rotation?: number[] };
+      const flipped = Math.cos(d.rotation?.[1] ?? 0) < 0;
+      const hingeAtStart = flipped ? d.hingesSide === 'right' : d.hingesSide !== 'right';
+      const swingsLeft = flipped ? d.swingDirection === 'outward' : d.swingDirection !== 'outward';
+      const latch = swingsLeft === roomOnLeft ? config.doorLatchSideUm / UM_PER_M : 0;
+      const approach = wallRect(wall, hingeAtStart ? from : from - latch, hingeAtStart ? to + latch : to, inward, 0, config.doorApproachDepthUm / UM_PER_M);
+      for (const f of fixtures)
+        if (levelOf(f) === levelId && shares(fixtureFootprint(f, TOLERANCE_M), approach))
+          out.push(finding('retail_blocked_door', [f.id, n.id], `${label(f)} stands in the clear space of door ${n.id}.`));
+      if ((n.metadata as { retail?: { entrance?: unknown } })?.retail?.entrance !== true) continue;
       const shopDepth = Math.max(0, ...zones.flat().map((p) => dot(sub(p as Vec, mid), inward)));
       const depth = Math.min(config.entranceDecompressionDepthUm / UM_PER_M, shopDepth * config.entranceDecompressionShare);
       const rect = wallRect(wall, from, to, inward, 0, depth);
@@ -206,7 +249,8 @@ export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot
       const flush = corners.every((p) => {
         const r = sub(p, w.start);
         const along = dot(r, u);
-        return along >= -TOLERANCE_M && along <= length + TOLERANCE_M && Math.abs(Math.abs(dot(r, left)) - w.halfThickness) <= TOLERANCE_M;
+        const off = dot(r, left);
+        return along >= -TOLERANCE_M && along <= length + TOLERANCE_M && Math.min(Math.abs(off - w.lo), Math.abs(off - w.hi)) <= TOLERANCE_M;
       });
       if (flush) return true;
     }

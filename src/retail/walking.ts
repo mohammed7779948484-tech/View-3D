@@ -63,11 +63,19 @@ export function fixtureAccessZones(node: ItemNode, snapshot: ProductSnapshot, co
 
 type Probe = { id: string; fixture: ItemNode; zone: AccessZone; isCounter: boolean };
 
-function measureFrom(copy: Nodes, entranceDoorId: string | undefined): { doorId: string | null; widths: Map<string, number> } {
+/**
+ * Each probe zone's reading from one entrance. Our aisle rules judge the floor inside the shop, as the
+ * legacy rule measured from a point just inside the door: a reading bounded by an entrance door is the
+ * doorway's (judged by its own rule) and counts as clear. Floor not reached at all reads 0.
+ */
+function measureFrom(copy: Nodes, entranceDoorId: string | undefined, entrances: ReadonlySet<string>): { doorId: string | null; widths: Map<string, number> } {
   setSdfChecks(true);
   const m = measureUsage(copy as never, usageShapes(copy as never), entranceDoorId ? { entranceDoorId } : {});
   const widths = new Map<string, number>();
-  for (const room of m.groups.flatMap((g) => g.rooms)) widths.set(room.roomId, room.reached ? (room.passage?.width ?? 0) : 0);
+  for (const room of m.groups.flatMap((g) => g.rooms)) {
+    const byDoorway = room.passage?.by.some((b) => entrances.has(b.nodeId)) === true;
+    widths.set(room.roomId, !room.reached ? 0 : byDoorway ? Infinity : (room.passage?.width ?? 0));
+  }
   return { doorId: m.entranceDoorId, widths };
 }
 
@@ -101,11 +109,12 @@ export function walkingFindings(nodes: Nodes, snapshots: readonly ProductSnapsho
   let entrances = ids.filter((id) => nodes[id]!.type === 'door' && (nodes[id]!.metadata as { retail?: { entrance?: unknown } })?.retail?.entrance === true);
   if (entrances.length === 0) {
     // None marked: Pascal's own choice of entrance, found first, then widened like a marked one.
-    const found = measureFrom(copy, undefined).doorId;
+    const found = measureFrom(copy, undefined, new Set()).doorId;
     entrances = found ? [found] : [];
   }
   for (const id of entrances) widen(copy, id, minDoor);
-  const readings = entrances.length > 0 ? entrances.map((id) => measureFrom(copy, id)) : [measureFrom(copy, undefined)];
+  const entranceSet = new Set(entrances);
+  const readings = entrances.length > 0 ? entrances.map((id) => measureFrom(copy, id, entranceSet)) : [measureFrom(copy, undefined, entranceSet)];
   const main = readings[0]!;
 
   const out: WalkingFinding[] = [];
