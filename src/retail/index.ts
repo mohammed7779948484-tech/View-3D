@@ -1,0 +1,5 @@
+/** Retail extension of Pascal (decision 0009): product identity, snapshots and fixture nodes. */
+export { productRevision, snapshotProduct } from './product-snapshot';
+export type { ProductSnapshot } from './product-snapshot';
+export { fixtureNode, fixtureRefOf, fixtureSizeProblem } from './fixture-node';
+export type { FixtureNodeResult, FixtureRef, FixtureSizeProblem } from './fixture-node';

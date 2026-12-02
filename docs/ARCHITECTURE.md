@@ -44,6 +44,7 @@ from the folder's index, not from files inside another folder.
 | `src/render-svg` | The 2D plan as SVG; PNG export | `renderPlanSvg` (portable), `svgToPng` in `png.ts` (Node only) |
 | `src/import-scan` | Room scans: one adapter per scan app (RoomTrace JSON v2), shared normalization | `importRoomTrace`, `readRoomTrace`, `normalizeScan` |
 | `src/model-contract` | The model contract for product 3D files (`docs/MODEL_CONTRACT.md`) | `validateModel`, types `ModelProblem`, `ModelResult` |
+| `src/retail` | The retail extension of Pascal (0009): product snapshots and revisions, fixtures as Pascal `ItemNode`s | `productRevision`, `snapshotProduct`, `fixtureNode`, `fixtureRefOf`, `fixtureSizeProblem`, types `ProductSnapshot`, `FixtureRef` |
 | `src/capture` | A room typed wall by wall and its checks | `wallsToOutline`, `outlineToWalls`, `checkClosure`, `checkDiagonal`, `suspectsMatchingDiagonal`, `sanityWarnings` |
 
 ## 3. Dependency direction
@@ -60,12 +61,13 @@ render-svg  -> core, geometry
 capture     -> core, geometry, rules
 import-scan -> core, geometry, rules
 model-contract -> core
+retail      -> core, catalog, rules   (and @pascal-app/core public subpaths)
 ```
 
 - Nothing under `src/` imports from `test/`.
 - `clipper2-ts` is imported only by `src/geometry/clip.ts`; `@resvg/resvg-js` only by
   `src/render-svg/png.ts`. A wrapped library has one importer so it can be replaced in one place.
-- `core`, `geometry`, `catalog`, `rules`, `layout`, `capture`, `import-scan` and `model-contract` are portable: no Node built-ins and no
+- `core`, `geometry`, `catalog`, `rules`, `layout`, `capture`, `import-scan`, `model-contract` and `retail` are portable: no Node built-ins and no
   DOM. They must run unchanged in a browser, a Web Worker and Node.
 - `rules` does not import `catalog`: rules work on the products embedded in the document.
 

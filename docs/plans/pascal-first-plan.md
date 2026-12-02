@@ -102,4 +102,5 @@ unverified and unknown prices marked, never summed silently); Arabic sheet throu
 
 | Gate | Result | Class | Evidence |
 |---|---|---|---|
-| (filled in as each gate runs) | | | |
+| Step 0 Pascal 1.1.6 | Done 2026-12-02. One copy of each package, no `next`; same subpath exports; every 0009 API public; no new icon, sound or Iconify name | - | `test/pascal/api.test.ts`; typecheck, 973 Vitest, 141 e2e, packaged-app `pascal.spec` + `smoke.spec` green locally |
+| G1 Product as node | Pass. Native `ItemNode` holds product id, variant id, revision in `metadata.retail`; size = snapshot variant µm / 1e6 into `asset.dimensions` [w, h, d], scale fixed at 1. Store create = one undo step; undo/redo and save/load keep it byte-stable. Usage Field reads its true rotated footprint (corner within 1e-6 m of the hand value; Pascal marks it `approx`, "a catalogue model: its box", so its findings are informational until the fixture has a script or baked outline). Layout Clearance and `floorItemFit` read it. Resolution: float metres, every seed size round-trips to the micrometre. Rendering: placeholder `asset://` model, proven in Step 4 | Replace `Placement` (src/core) by `ItemNode` + `metadata.retail`; extend with `src/retail` snapshots; retain `Product`/catalog | `test/retail/product-node.test.ts` (16 tests) |
