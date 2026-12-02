@@ -3,3 +3,5 @@ export { productRevision, snapshotProduct } from './product-snapshot';
 export type { ProductSnapshot } from './product-snapshot';
 export { fixtureNode, fixtureRefOf, fixtureSizeProblem } from './fixture-node';
 export type { FixtureNodeResult, FixtureRef, FixtureSizeProblem } from './fixture-node';
+export { fixtureFootprint, registerRetailChecks, retailFindings } from './checks';
+export type { RetailFinding, RetailFindingType } from './checks';
