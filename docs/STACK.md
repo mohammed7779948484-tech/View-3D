@@ -153,7 +153,7 @@ electron-vite like the rest of the renderer). Licences and dates from the npm re
 
 | Package | Version (released) | Licence | Why |
 |---|---|---|---|
-| @pascal-app/core, viewer, editor, nodes | 1.1.4 (2026-11-12) | MIT | The 2D/3D editing layer (0008). One copy each in `node_modules/.pnpm` (checked) |
+| @pascal-app/core, viewer, editor, nodes | 1.1.6 (2026-11-17) | MIT | The 2D/3D editing layer (0008), the foundation since 0009. Raised from 1.1.4 on 2026-12-02 in one exact-version command; one copy each in `node_modules/.pnpm` and no `next` (`test/pascal/api.test.ts`). Same subpath exports as 1.1.4; every `/icons/`, `/audios/` and Iconify name it uses is already bundled (only `lucide:scribble` stays blank, as before), so the 99ebcf8 asset copy stands |
 | zustand | 5.1.0 (2026-11-06) | MIT | Peer of `@pascal-app/nodes`; Pascal's stores |
 | @iconify/react | 6.0.4 (2026-11-01) | MIT | Already used by Pascal's editor; we call `addCollection` and switch its fetching off so no icon is downloaded. Same copy as the editor's (one folder in `.pnpm`) |
 | @iconify-json/lucide | 1.2.150 (2026-10-31) | ISC | Icon data for the 36 Lucide icons Pascal uses; only those are bundled (`virtual:pascal-icons`). Not the newest (1.2.154 is one day old): a settled release; none of them has `scribble`, which Pascal names |
@@ -183,7 +183,7 @@ demo videos and GIFs that we do not use. Two fonts in the editor package
 (`pdf-fonts/LICENSE-GeistMono.txt`, `LICENSE-LiberationSans.txt`) carry their own licences; they
 are only used by Pascal's PDF export.
 
-**Not in the repository: Pascal's textures.** `@pascal-app/core` 1.1.4 names `.ktx2` files for
+**Not in the repository: Pascal's textures.** `@pascal-app/core` (1.1.4 and 1.1.6) names `.ktx2` files for
 every texture. 223 of them exist only on Pascal's server (`editor.pascal.app`); Pascal's repository
 holds only the JPG/WebP originals for those. Where the texture images come from is not verified.
 They were in this branch for a day; the history was rewritten so that they never reach `main`.

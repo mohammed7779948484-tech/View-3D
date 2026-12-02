@@ -36,17 +36,17 @@ importers:
         specifier: 6.0.4
         version: 6.0.4(react@19.3.1)
       '@pascal-app/core':
-        specifier: 1.1.4
-        version: 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+        specifier: 1.1.6
+        version: 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       '@pascal-app/editor':
-        specifier: 1.1.4
-        version: 1.1.4(3476f499b06efa354d507d4290a19908)
+        specifier: 1.1.6
+        version: 1.1.6(715ce1b971ab4c530eaecbd804a549e9)
       '@pascal-app/nodes':
-        specifier: 1.1.4
-        version: 1.1.4(c711c9202a86e5d56e1e8a3c24c1619a)
+        specifier: 1.1.6
+        version: 1.1.6(79a7f7e9d30437fcbea421e01a73a60a)
       '@pascal-app/viewer':
-        specifier: 1.1.4
-        version: 1.1.4(231a746095683fb6b914df6485aeb3c3)
+        specifier: 1.1.6
+        version: 1.1.6(f36bfb7e071c810abeda9f7305803f3a)
       '@playwright/test':
         specifier: 1.65.0
         version: 1.65.0
@@ -592,32 +592,32 @@ packages:
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
 
-  '@pascal-app/core@1.1.4':
-    resolution: {integrity: sha512-qJcr8DXuWbqhahkSi6DaIyEMe8LUWc2dmzdL89yZuHkOMIOlxtmapGF6sfjuNcm9Io9fO6FIAUzLN6beZNhLXQ==}
+  '@pascal-app/core@1.1.6':
+    resolution: {integrity: sha512-NyNDqzVDjTzFu6WHOuoTzLOZ4EQzuiU5FyOdK0ms14YMFB+0EFmsrajVfCxkVM+A407b9E14JkRdg0zjXL1tCg==}
     peerDependencies:
       '@react-three/drei': ^10
       '@react-three/fiber': ^9
       react: ^18 || ^19
       three: ^0.187
 
-  '@pascal-app/editor@1.1.4':
-    resolution: {integrity: sha512-5rPImqA4Vkqu2oxePEhCJx2GfIOI4OnIHDB+7EwPhJOIa0PgKe2Unj/pL6wRlt59dmCgreR5BwAYgEbEng+X+Q==}
+  '@pascal-app/editor@1.1.6':
+    resolution: {integrity: sha512-BeVC38+kuuByprxk7YNePJzVSZJ/U5tPCoArkWsWVkntLsPPVMTMwwqZP4EP6fCFnE1whnZBM6j1N6m/zvJD7A==}
     peerDependencies:
-      '@pascal-app/core': ^1.1.4
-      '@pascal-app/viewer': ^1.1.4
+      '@pascal-app/core': ^1.1.6
+      '@pascal-app/viewer': ^1.1.6
       '@react-three/drei': ^10
       '@react-three/fiber': ^9
       react: ^19
       react-dom: ^19
       three: ^0.187
 
-  '@pascal-app/geometry-script@1.1.4':
-    resolution: {integrity: sha512-/1i2FAPRavh+KhCLgNNR8pJukupFnDKaoi9Lxgaj5Y3+eYWB3oNbvUS1JNlqViIhi03F5m9wXZ0tAVIlMX4Bzg==}
+  '@pascal-app/geometry-script@1.1.6':
+    resolution: {integrity: sha512-INalSbuzXiAtTRN29qZmx3O+/zim0dfLPsXicI2Z9PCPtwtMv4+XrzBdj6FwLSo0gri4OfjvFdDc6yPTZ2uzKA==}
     peerDependencies:
       three: ^0.187
 
-  '@pascal-app/ifc-converter@1.1.4':
-    resolution: {integrity: sha512-OzhbKadH+8eyDBVUM3HC36jbwkg6L6SWGZ2jPZZqUue1HAtyPTN4JcJxlEhHxWBlE2rb289dTGdRbF2IR/c8bQ==}
+  '@pascal-app/ifc-converter@1.1.6':
+    resolution: {integrity: sha512-C9ceUmlgE8Z7nExNBjrGSfCPt25NwS/xqkJvgSLqUG/kkSU7ACijVyl9LGzJ3RZQ70Dd9XuDb5NG2E2CH8tyTQ==}
 
   '@pascal-app/lingo@0.5.0':
     resolution: {integrity: sha512-SrmSO4MApMUIxzK4MlMU74VcnB61h2XjoAs50dmdHgJ2R5LDw4H9n7vMp0rfqXCmK7RnfOS7o2ZzQfaXzd9YUA==}
@@ -628,12 +628,12 @@ packages:
       react:
         optional: true
 
-  '@pascal-app/nodes@1.1.4':
-    resolution: {integrity: sha512-kg77XvTWlyW7KN8CdhQvtkqD3ZEkOhqFcSnZFtJUD3H7frcDDyxiaIPH4/w6kx9erA404KA1hvszqqUfis9rIA==}
+  '@pascal-app/nodes@1.1.6':
+    resolution: {integrity: sha512-Z5EhnWHx+t4BitubKD8qIRnioMN0qHHwe/MXTAd1tKNpVaiTlChk9w4d6cRBemka+GdeXSlP1kktZbPGr+3I3A==}
     peerDependencies:
-      '@pascal-app/core': ^1.1.4
-      '@pascal-app/editor': ^1.1.4
-      '@pascal-app/viewer': ^1.1.4
+      '@pascal-app/core': ^1.1.6
+      '@pascal-app/editor': ^1.1.6
+      '@pascal-app/viewer': ^1.1.6
       '@react-three/drei': ^10
       '@react-three/fiber': ^9
       lucide-react: ^1
@@ -645,10 +645,10 @@ packages:
       '@pascal-app/editor':
         optional: true
 
-  '@pascal-app/viewer@1.1.4':
-    resolution: {integrity: sha512-b3EEehj/b68c5zJfRHVqfJWJQsNX67a4A5fUiDcEhlQAyoxfEoE1hFoFLgLGwCiXi8MlTZcl5VhwV+ChTB7fMA==}
+  '@pascal-app/viewer@1.1.6':
+    resolution: {integrity: sha512-wMNY5v9XGALqDrTSYZ9H76gqn8EDSibCyr8yj4LUW6g8R2KDNQ928DpgbOeqzh3agOt45/2VvRuDbBtWSiNy4g==}
     peerDependencies:
-      '@pascal-app/core': ^1.1.4
+      '@pascal-app/core': ^1.1.6
       '@react-three/drei': ^10
       '@react-three/fiber': ^9
       react: ^19
@@ -4332,7 +4332,7 @@ snapshots:
 
   '@oxc-project/types@0.156.0': {}
 
-  '@pascal-app/core@1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@pascal-app/core@1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       '@lingui/core': 6.12.0(@babel/core@7.29.13)
       '@lingui/message-utils': 6.12.0
@@ -4356,7 +4356,7 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@pascal-app/editor@1.1.4(3476f499b06efa354d507d4290a19908)':
+  '@pascal-app/editor@1.1.6(715ce1b971ab4c530eaecbd804a549e9)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -4364,11 +4364,11 @@ snapshots:
       '@iconify/react': 6.0.4(react@19.3.1)
       '@lingui/core': 6.12.0(@babel/core@7.29.13)
       '@number-flow/react': 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@pascal-app/core': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@pascal-app/geometry-script': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three-mesh-bvh@0.9.18(three@0.187.0))(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@pascal-app/ifc-converter': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/core': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/geometry-script': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three-mesh-bvh@0.9.18(three@0.187.0))(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/ifc-converter': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       '@pascal-app/lingo': 0.5.0(react@19.3.1)
-      '@pascal-app/viewer': 1.1.4(231a746095683fb6b914df6485aeb3c3)
+      '@pascal-app/viewer': 1.1.6(f36bfb7e071c810abeda9f7305803f3a)
       '@radix-ui/react-alert-dialog': 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-context-menu': 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-dialog': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4413,9 +4413,9 @@ snapshots:
       - remix
       - use-sync-external-store
 
-  '@pascal-app/geometry-script@1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three-mesh-bvh@0.9.18(three@0.187.0))(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@pascal-app/geometry-script@1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three-mesh-bvh@0.9.18(three@0.187.0))(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@pascal-app/core': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/core': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       three: 0.187.0
       three-bvh-csg: 0.0.18(three-mesh-bvh@0.9.18(three@0.187.0))(three@0.187.0)
     transitivePeerDependencies:
@@ -4429,9 +4429,9 @@ snapshots:
       - three-mesh-bvh
       - use-sync-external-store
 
-  '@pascal-app/ifc-converter@1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@pascal-app/ifc-converter@1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@pascal-app/core': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/core': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       web-ifc: 0.0.78
     transitivePeerDependencies:
       - '@babel/core'
@@ -4448,10 +4448,10 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  '@pascal-app/nodes@1.1.4(c711c9202a86e5d56e1e8a3c24c1619a)':
+  '@pascal-app/nodes@1.1.6(79a7f7e9d30437fcbea421e01a73a60a)':
     dependencies:
-      '@pascal-app/core': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@pascal-app/viewer': 1.1.4(231a746095683fb6b914df6485aeb3c3)
+      '@pascal-app/core': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/viewer': 1.1.6(f36bfb7e071c810abeda9f7305803f3a)
       '@react-three/drei': 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
       '@react-three/fiber': 9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
       lucide-react: 1.66.0(@types/react@19.3.0)(react@19.3.1)
@@ -4460,11 +4460,11 @@ snapshots:
       three: 0.187.0
       zustand: 5.1.0(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
-      '@pascal-app/editor': 1.1.4(3476f499b06efa354d507d4290a19908)
+      '@pascal-app/editor': 1.1.6(715ce1b971ab4c530eaecbd804a549e9)
 
-  '@pascal-app/viewer@1.1.4(231a746095683fb6b914df6485aeb3c3)':
+  '@pascal-app/viewer@1.1.6(f36bfb7e071c810abeda9f7305803f3a)':
     dependencies:
-      '@pascal-app/core': 1.1.4(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@pascal-app/core': 1.1.6(@babel/core@7.29.13)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(@types/three@0.187.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.3.0)(immer@11.2.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.3.1))
       '@radix-ui/react-dropdown-menu': 2.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-popover': 1.3.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
