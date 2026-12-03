@@ -61,8 +61,10 @@ describe('retailPlacementNotice', () => {
 
   it('a live rotation of a quarter turn takes a wall unit off its wall: retail_not_on_wall', () => {
     expect(retailPlacementNotice(nodes.item_fx3, { nodes })).toBeNull();
-    // Turned 90 degrees at (4, 0.304) its back corners lie across x = 4.254, 0.6 m from wall 1.
-    const notice = retailPlacementNotice(nodes.item_fx3, { nodes, live: { position: [4, 0, 0.304], rotation: Math.PI / 2 } });
+    // Turned 90 degrees it spans z = centre +- 0.6096 (its 1.2192 m width): at z 0.304 it would go through
+    // wall 1 (outside the room wins), so the live pose is moved in to z = 1.0 (z 0.39..1.61, inside), where
+    // its back corners lie across x = 4.254, away from every wall.
+    const notice = retailPlacementNotice(nodes.item_fx3, { nodes, live: { position: [4, 0, 1.0], rotation: Math.PI / 2 } });
     expect(notice?.detail).toBe('retail_not_on_wall');
     expect(notice!.line).toContain('item_fx3');
   });
