@@ -19,3 +19,5 @@ export type { ScanSource } from './scan-scene';
 export { RETAIL_TOOL_CONTRACTS } from './agent-tools';
 export { billOfMaterials } from './quote';
 export type { Bom, BomLine } from './quote';
+export { retailPlacementNotice } from './placement-notice';
+export type { LivePose } from './placement-notice';

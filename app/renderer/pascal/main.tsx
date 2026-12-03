@@ -7,6 +7,7 @@ import type { AnyNodeDefinition } from '@pascal-app/core';
 import { registerBundledLocales } from '@pascal-app/editor/locales';
 import { builtinPlugin } from '@pascal-app/nodes';
 import { configureViewer, useViewer } from '@pascal-app/viewer';
+import { retailPlacementNotice } from '../../../src/retail/index';
 import { PascalHost } from './host';
 import { installPascalIcons } from './icons';
 import { pascalViewerConfig } from './viewer-config';
@@ -20,7 +21,14 @@ useGLTF.setDecoderPath(assets.decoders.dracoPath);
 installPascalIcons();
 for (const definition of builtinPlugin.nodes ?? []) {
   const node = definition as AnyNodeDefinition;
-  if (!nodeRegistry.has(node.kind)) registerNode(node);
+  if (nodeRegistry.has(node.kind)) continue;
+  // Fixtures (items with metadata.retail) warn while dragged with our retail rules; other items keep Pascal's own notice.
+  const own = node.placementNotice;
+  registerNode(
+    node.kind === 'item'
+      ? ({ ...node, placementNotice: (n: never, ctx: never) => retailPlacementNotice(n, ctx) ?? own?.(n, ctx) ?? null } as AnyNodeDefinition)
+      : node,
+  );
 }
 registerBundledLocales();
 // Pascal picks feet from the computer's time zone; the shop is measured in metres.
