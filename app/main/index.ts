@@ -10,12 +10,14 @@ import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseDesignDocument } from '../../src/core/index';
 import type { OpenResult, SaveRequest, SaveResult } from '../shared/project-api';
-import { readProjectFile, writeProjectFile } from './project-files';
+import { readProjectFile, writeBinaryFile, writeProjectFile } from './project-files';
 import { loadCatalogFile, saveCatalogFile } from './catalog-file';
 import { PASCAL_PAGE_URL, PASCAL_SCHEME, pascalFilePath } from './pascal-protocol';
 
 const RENDERER_HTML = join(import.meta.dirname, '../renderer/index.html');
 const PRELOAD = join(import.meta.dirname, '../preload/index.cjs');
+/** The Pascal window's own, narrower bridge (`window.view3dPascal`: loadProject, saveScene). */
+const PASCAL_PRELOAD = join(import.meta.dirname, '../preload/pascal.cjs');
 /** Every remote scheme. The app is fully local (decisions/0007), so any such request is refused. */
 const REMOTE_SCHEMES = ['http:', 'https:', 'ws:', 'wss:'];
 /** The page may load its own files and nothing else from the disk; all other disk access goes through this process. */
@@ -30,6 +32,7 @@ function allowedRequest(url: string): boolean {
 }
 const PROJECT_FILTERS = [{ name: 'View-3D project', extensions: ['json'] }];
 const SCAN_FILTERS = [{ name: 'Room scan (RoomTrace JSON)', extensions: ['json'] }];
+const PDF_FILTERS = [{ name: 'PDF', extensions: ['pdf'] }];
 /** Characters Windows does not allow in a file name. */
 const NOT_IN_FILE_NAMES = /[\\/:*?"<>|]/g;
 /** A project file is a few hundred kilobytes; anything far bigger is not one of ours. */
@@ -42,6 +45,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: PASCAL_SCHEME, privileges: { sta
 
 /** Pascal's editor window while it is open; one at a time. */
 let pascalWindow: BrowserWindow | null = null;
+/** The project the main window asked Pascal to open (a design document or a saved scene), or none (test shop). */
+let pascalProject: string | null = null;
+/** The main window's language when it opened Pascal: our panels there speak it. */
+let pascalLanguage: 'en' | 'ar' = 'en';
 
 /** The project file open in the window, once it was opened or saved. */
 let currentPath: string | null = null;
@@ -122,9 +129,11 @@ function createWindow(): void {
   void window.loadFile(RENDERER_HTML);
 }
 
-/** Pascal's editor: as locked down as the main window, and without the preload (it needs no bridge). */
+/** Pascal's editor: as locked down as the main window, with only its own two-function bridge. */
 function openPascalWindow(): void {
   if (pascalWindow !== null && !pascalWindow.isDestroyed()) {
+    // A newly asked project replaces what the window shows.
+    void pascalWindow.loadURL(PASCAL_PAGE_URL);
     pascalWindow.focus();
     return;
   }
@@ -132,7 +141,7 @@ function openPascalWindow(): void {
     width: 1280,
     height: 800,
     title: 'View-3D: Pascal editor (preview)',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: PASCAL_PRELOAD, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event) => event.preventDefault());
@@ -166,8 +175,45 @@ ipcMain.handle('catalog:save', (event, text: unknown) => {
   if (!fromOurPage(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) throw new Error('catalog:save: refused');
   return saveCatalogFile(app.getPath('userData'), text);
 });
-ipcMain.on('pascal:open', (event) => {
-  if (fromOurPage(event)) openPascalWindow();
+ipcMain.on('pascal:open', (event, text: unknown, language: unknown) => {
+  if (!fromOurPage(event)) return;
+  pascalLanguage = language === 'ar' ? 'ar' : 'en';
+  pascalProject = typeof text === 'string' && text.length <= MAX_PROJECT_TEXT ? text : null;
+  openPascalWindow();
+});
+/** Only Pascal's own window may ask for its project or save its scene. */
+const fromPascal = (event: IpcMainInvokeEvent): boolean => pascalWindow !== null && !pascalWindow.isDestroyed() && event.sender === pascalWindow.webContents;
+ipcMain.handle('pascal:project', (event) => {
+  if (!fromPascal(event) || pascalProject === null) return { status: 'none', language: pascalLanguage };
+  return { status: 'project', text: pascalProject, language: pascalLanguage };
+});
+/**
+ * The quote sheet as a PDF (plan step 5): the page's HTML is printed by Chromium (so Arabic is shaped) in a
+ * hidden window with no script, no bridge and the same offline rules, then saved where the owner chooses.
+ */
+ipcMain.handle('pascal:quote-pdf', async (event, html: unknown) => {
+  if (!fromPascal(event) || typeof html !== 'string' || html.length > MAX_PROJECT_TEXT) return { status: 'cancelled' };
+  const sheet = new BrowserWindow({ show: false, webPreferences: { javascript: false, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  try {
+    await sheet.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    const pdf = await sheet.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
+    const choice = await dialog.showSaveDialog(pascalWindow!, { defaultPath: 'Quote.pdf', filters: PDF_FILTERS });
+    if (choice.canceled || choice.filePath === undefined || choice.filePath === '') return { status: 'cancelled' };
+    const written = await writeBinaryFile(choice.filePath, pdf);
+    return written.ok ? { status: 'saved', fileName: basename(choice.filePath) } : { status: 'failed', code: written.code, fileName: basename(choice.filePath), message: written.message };
+  } finally {
+    sheet.destroy();
+  }
+});
+ipcMain.handle('pascal:catalog', (event) => {
+  if (!fromPascal(event)) throw new Error('pascal:catalog: refused');
+  return loadCatalogFile(app.getPath('userData'));
+});
+ipcMain.handle('pascal:save', async (event, text: unknown) => {
+  if (!fromPascal(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) return { status: 'cancelled' };
+  const saved = await saveProject(pascalWindow!, { text, mode: 'save-as' });
+  if (saved.status === 'saved') pascalProject = text;
+  return saved;
 });
 ipcMain.on('window:close', (event) => {
   if (!fromOurPage(event)) return;

@@ -85,6 +85,62 @@ describe('every key the renderer uses exists in en.json', () => {
     }
   });
 
+  it('has the button that opens the project in Pascal, in both languages (plan step 4)', () => {
+    expect(typeof en.get('project.openInPascal')).toBe('string');
+    expect(typeof flatten(load('ar.json')).get('project.openInPascal')).toBe('string');
+  });
+
+  it('has the retail panel strings of the Pascal window, in both languages (plan step 4)', () => {
+    const ar = flatten(load('ar.json'));
+    const findingTypes = [
+      'retail_unknown_product', 'retail_size_edited', 'retail_overlap', 'retail_outside_room', 'retail_column', 'retail_blocked_door',
+      'retail_decompression', 'retail_window_blocked', 'retail_not_on_wall', 'retail_access_blocked',
+      'retail_aisle_narrow', 'retail_unreachable', 'retail_main_aisle',
+    ];
+    const keys = ['retail.findings.none', 'retail.place', 'retail.propose', 'retail.applyOption', ...findingTypes.map((t) => `retail.findings.${t}`)];
+    for (const key of keys) {
+      expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
+      expect(typeof ar.get(key), `ar.json has no ${key}`).toBe('string');
+    }
+    expect(placeholders(en.get('retail.applyOption') as string)).toEqual(['n']);
+    expect(placeholders((ar.get('retail.applyOption') as string | undefined) ?? '')).toEqual(['n']);
+  });
+
+  it('has the entrance and option-detail strings of the Pascal window, in both languages (plan step 4)', () => {
+    const ar = flatten(load('ar.json'));
+    const wanted: Record<string, string[]> = {
+      'retail.entrance': [],
+      'retail.noDoors': [],
+      'retail.score': ['score'],
+      'retail.unplaced': ['name', 'quantity'],
+    };
+    for (const [key, names] of Object.entries(wanted)) {
+      expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
+      expect(typeof ar.get(key), `ar.json has no ${key}`).toBe('string');
+      expect(placeholders((en.get(key) as string | undefined) ?? ''), `en ${key}`).toEqual(names);
+      expect(placeholders((ar.get(key) as string | undefined) ?? ''), `ar ${key}`).toEqual(names);
+    }
+  });
+
+  it('has the quote strings of the Pascal window, in both languages (plan step 5)', () => {
+    const ar = flatten(load('ar.json'));
+    const wanted: Record<string, string[]> = {
+      'retail.quote.title': [],
+      'retail.quote.priceUnknown': [],
+      'retail.quote.unverified': [],
+      'retail.quote.notFinal': [],
+      'retail.quote.unpriced': ['count'],
+      'retail.quote.total': [],
+      'retail.quote.savePdf': [],
+    };
+    for (const [key, names] of Object.entries(wanted)) {
+      expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
+      expect(typeof ar.get(key), `ar.json has no ${key}`).toBe('string');
+      expect(placeholders((en.get(key) as string | undefined) ?? ''), `en ${key}`).toEqual(names);
+      expect(placeholders((ar.get(key) as string | undefined) ?? ''), `ar ${key}`).toEqual(names);
+    }
+  });
+
   it('has the keys the code builds from error codes', () => {
     const room = readFileSync(join(ROOT, 'src/rules/room.ts'), 'utf8');
     const union = /export type RoomProblemCode =([^;]*);/.exec(room)?.[1] ?? '';

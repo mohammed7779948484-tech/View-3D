@@ -21,6 +21,7 @@ const ALLOWED: Record<string, string[]> = {
   capture: ['core', 'geometry', 'rules'],
   'import-scan': ['core', 'geometry', 'rules'],
   'model-contract': ['core'],
+  retail: ['core', 'catalog', 'rules', 'layout', 'import-scan'],
 };
 
 /** npm packages that only one file may import, so they can be swapped in one place. */
@@ -30,7 +31,7 @@ const SINGLE_IMPORTER: Record<string, string> = {
 };
 
 /** Modules that must run in a browser, a worker and Node alike: no Node or DOM APIs. */
-const PORTABLE = ['core', 'geometry', 'catalog', 'rules', 'layout', 'capture', 'import-scan', 'model-contract'];
+const PORTABLE = ['core', 'geometry', 'catalog', 'rules', 'layout', 'capture', 'import-scan', 'model-contract', 'retail'];
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

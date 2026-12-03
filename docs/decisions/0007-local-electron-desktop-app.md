@@ -1,6 +1,6 @@
 # 0007 V1 is a laptop-only, fully local Electron desktop app
 
-**Status:** decided by the owner on 2026-11-11. Supersedes `0002-local-web-app-pwa.md`.
+**Status:** decided by the owner on 2026-11-11. Supersedes 0002 (a PWA; removed, in git history).
 
 **Decision.** V1 runs only on the owner's Windows laptop as a local desktop app built with
 Electron (electron-vite + electron-builder, unsigned NSIS installer). Projects are JSON files
@@ -25,4 +25,4 @@ part of the earlier PDF plan.
   be added after V1 without changing the engine.
 - The engine and the exports stay pure functions of the JSON document (`src/`), with no Node or
   DOM API, so they also run in a worker, in Node, or for a later renderer.
-- Phone capture, sync and hosting are listed under "Future" in `../plans/M2-M4-plan.md`.
+- Phone capture, sync and hosting are listed under "Future (not in V1)" in `../NOTES.md`.

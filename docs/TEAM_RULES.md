@@ -6,10 +6,8 @@ Every agent reads this file before acting. Source: the owner's intake answers an
 ## Goal and definition of done
 
 - Product: a 3D store-layout planner for New Horizon Fixture. One user (the shop owner).
-- **Milestone 1 is the headless auto-layout engine.** It is done when every issue has a test that
-  failed first and passes now, the full suite is green on a clean checkout, and every test scenario
-  has an SVG + PNG snapshot of the room and of each ranked layout (aisles, clearances, labels).
-  The owner reviews the snapshots before any UI work starts.
+- Milestones 1 to 3 are done (engine, app shell, manual and automatic layout). Current work and
+  its definition of done: `plans/pascal-first-plan.md` (Pascal-First, `decisions/0009`).
 
 ## Never without the owner's explicit yes
 
@@ -32,8 +30,11 @@ Every agent reads this file before acting. Source: the owner's intake answers an
 - No refactors beyond the issue. No over-engineering: one package with internal folders; split
   only when a real need appears.
 - Stuck for 20 minutes: write one question, park the issue, move on.
-- Milestone 1 ships as one draft PR from `claude/sleepy-wright-wno1ub`. From the first review on,
-  tests and implementation go in separate commits, test first.
+- Tests and implementation go in separate commits, test first. Work ships as draft PRs.
+- Pascal-First (`decisions/0009`): look for the native Pascal system first (Context7, then the
+  installed package's source), extend it, then a free library, then our own code.
+  This includes the layout engine and retail rules: reuse algorithms, define only retail
+  semantics, constraints and objectives.
 - Reports go to the owner at the end of each milestone and whenever a decision is needed.
 
 - One subagent only: test-writer (Sonnet 5.5) writes the failing tests; the main agent reviews
@@ -42,11 +43,9 @@ Every agent reads this file before acting. Source: the owner's intake answers an
 ## Product principles
 
 1. The measurement is the truth: what is on screen matches reality.
-2. Deterministic, not probabilistic. Same input gives the same output, byte for byte.
-3. Pascal's scene is what is edited. Our integer-micrometre design document is always derived from
-   it by one pure, deterministic function in `src/` (no Pascal or React dependency) and is never
-   edited by hand (owner, 2026-11-13, `decisions/0008`). Until phase 3 of 0008 lands, the current
-   editors still edit the document.
+2. Deterministic calculation, validation and layout. Same input gives the same result.
+3. One source of truth: the Pascal scene graph for geometry; the catalog and the project's
+   immutable product snapshots for product specifications (`decisions/0009`).
 4. Real products only.
 5. A sales tool before a design tool: fast, convincing, Arabic-friendly (RTL).
 6. Simple for a non-engineer.
@@ -58,10 +57,9 @@ Every agent reads this file before acting. Source: the owner's intake answers an
   light.
 - V1 is a laptop-only, fully local Electron desktop app (unsigned installer; one-time SmartScreen
   warning accepted). No phone screen, PWA, sync or hosting in V1 (`decisions/0007`).
-- Room input: numeric wall-by-wall entry and the 2D editor on the laptop, plus import of files
-  exported by a separate iPhone scan app (app not chosen yet; one adapter per app).
-- Photoreal rendering with headless Blender, and any Python tooling, come after V1. Electron's main
-  process can start them later; the engine and exports stay pure functions of the JSON document.
+- Room input: drawn or typed in Pascal, plus import of files from a separate scan app (RoomTrace
+  first; one adapter per source into one normalized model, `decisions/0009`).
+- Photoreal rendering with headless Blender, and any Python tooling, come after V1.
 
 ## Who does the work
 
@@ -73,7 +71,7 @@ same discipline in a different form:
 
 | Was a role | Is now a step |
 |---|---|
-| Scout | Research before building, written into `STACK.md` with a spike test |
+| Scout | Research before building (Context7, then the installed source), proven by a spike test, recorded in `STACK.md` |
 | Breaker | The failing test, written by the test-writer subagent, reviewed by the main agent, committed on its own before the change |
 | Builder | The change, in the folder `ARCHITECTURE.md` names |
 | Prover | A fresh clone, clean install, full suite, on Ubuntu and Windows CI |

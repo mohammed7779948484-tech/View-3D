@@ -153,7 +153,7 @@ electron-vite like the rest of the renderer). Licences and dates from the npm re
 
 | Package | Version (released) | Licence | Why |
 |---|---|---|---|
-| @pascal-app/core, viewer, editor, nodes | 1.1.4 (2026-11-12) | MIT | The 2D/3D editing layer (0008). One copy each in `node_modules/.pnpm` (checked) |
+| @pascal-app/core, viewer, editor, nodes | 1.1.6 (2026-11-17) | MIT | The 2D/3D editing layer (0008), the foundation since 0009. Raised from 1.1.4 on 2026-12-02 in one exact-version command; one copy each in `node_modules/.pnpm` and no `next` (`test/pascal/api.test.ts`). Same subpath exports as 1.1.4; every `/icons/`, `/audios/` and Iconify name it uses is already bundled (only `lucide:scribble` stays blank, as before), so the 99ebcf8 asset copy stands |
 | zustand | 5.1.0 (2026-11-06) | MIT | Peer of `@pascal-app/nodes`; Pascal's stores |
 | @iconify/react | 6.0.4 (2026-11-01) | MIT | Already used by Pascal's editor; we call `addCollection` and switch its fetching off so no icon is downloaded. Same copy as the editor's (one folder in `.pnpm`) |
 | @iconify-json/lucide | 1.2.150 (2026-10-31) | ISC | Icon data for the 36 Lucide icons Pascal uses; only those are bundled (`virtual:pascal-icons`). Not the newest (1.2.154 is one day old): a settled release; none of them has `scribble`, which Pascal names |
@@ -183,11 +183,20 @@ demo videos and GIFs that we do not use. Two fonts in the editor package
 (`pdf-fonts/LICENSE-GeistMono.txt`, `LICENSE-LiberationSans.txt`) carry their own licences; they
 are only used by Pascal's PDF export.
 
-**Not in the repository: Pascal's textures.** `@pascal-app/core` 1.1.4 names `.ktx2` files for
+**Not in the repository: Pascal's textures.** `@pascal-app/core` (1.1.4 and 1.1.6) names `.ktx2` files for
 every texture. 223 of them exist only on Pascal's server (`editor.pascal.app`); Pascal's repository
 holds only the JPG/WebP originals for those. Where the texture images come from is not verified.
 They were in this branch for a day; the history was rewritten so that they never reach `main`.
 Textures are off (decision 0008).
+
+## Spiked in the Pascal-First gates (decision 0009, 2026-12-02)
+
+| Package | Version (date) | Licence | Evidence |
+|---|---|---|---|
+| @gltf-transform/core | 4.5.1 (2026-09-28) | MIT | Gate G7 (`test/spikes/g7-glb-contract.test.ts`): `NodeIO.readBinary` + `getBounds` measure a GLB from its vertices (a box with a lying min/max header still measures 1.2 m); refuses external buffers without fetching. Dev dependency until the model contract uses it in `src/`. Alternatives: our own GLB reader (trusts the header), three.js `GLTFLoader` (needs a DOM-like loader, used only as the test oracle). Risk: one dependency (`property-graph`) |
+| @pascal-app/mcp | 1.1.6 (2026-11-17) | MIT | Gate G8 (`test/spikes/g8-mcp.test.ts`): `createPascalMcpServer({ bridge: new SceneBridge() })` edits the editor's own `useScene` store (the live scene); a client places a real product with `apply_patch`, undoes it, gets a coded refusal; no fetch. Same version as core (one core copy checked). Dev dependency until step 3 wires it into the app |
+| @modelcontextprotocol/client | 2.4.0 (2026-10-23) | Apache-2.0 | The MCP SDK's client and `InMemoryTransport`, as Pascal's README names them for embedding; test-only (the scripted local calls of step 3) |
+| gltf-validator | 2.0.0-dev.3.10 (2024-10-22) | Apache-2.0 | Gate G7: the Khronos reference validator (Dart compiled to JS, no network unless an external-resource function is given) names `ACCESSOR_MIN_MISMATCH`/`MAX` on the lying box and errors on glTF 1.0. Dev dependency until used in `src/`. Risk: a "dev" version tag, but it is the one Khronos publishes; no type declarations |
 
 ## Spiked before adoption (Pascal editor)
 
@@ -210,8 +219,7 @@ must be bundled (details and gotchas in 0008).
 
 Risks: 1.1.4 was published on the day of the trial (1.1.0 two days earlier); the editor is
 compiled from source by our build; a second model (Pascal's scene, floating-point metres) beside
-our integer-micrometre document. The owner decided on 2026-11-13: the scene is edited, the document
-is derived from it (principle 3); until phase 3 both exist side by side.
+our integer-micrometre document. Resolved by `decisions/0009`: the scene is the only geometry.
 
 ### Alternatives dropped
 
@@ -222,6 +230,9 @@ is derived from it (principle 3); until phase 3 both exist side by side.
 | A fork of Pascal | Upgrades become our job. `pnpm patch` first; a fork only if a patch is not enough |
 
 ## Built ourselves (and why)
+
+Milestone 1 record. Under `decisions/0009` each row is re-judged by a gate of
+`plans/pascal-first-plan.md` against Pascal's native systems and replaced when the gate passes.
 
 | Capability | Why build |
 |---|---|
@@ -258,13 +269,11 @@ jwynia/agent-skills `e02ec7e` (electron-best-practices); vercel-labs/agent-skill
 `0b75b58`; CloudAI-X/threejs-skills `0e18186` (threejs-react-three-fiber). Instructions for the
 agent only; nothing is imported by `src/` or `test/`. Project docs win over them (`CLAUDE.md`).
 
-## Proposed for later milestones (not adopted until spiked)
+## Proposed for later steps (not adopted until spiked)
 
 | Capability | Proposal | Alternatives |
 |---|---|---|
-| 2D editor | Plain SVG + React | react-konva 19.3 (fallback), pixi.js 8 (258 kB gz), fabric 7, tldraw 5 (not free in production) |
-| PDF | Electron/Chromium `printToPDF` from our own HTML + SVG sheet (Chromium shapes Arabic and handles RTL) | Fallback only: pdfkit 0.20 + bidi-js + embedded Arabic font, or jspdf 4.2 + svg2pdf.js |
-| Scan import (DXF fallback) | Deferred (owner 2026-11-11): no DXF reader until a real DXF sample from a chosen scan app exists | dxf-parser 1.1.2 (last published 2022-06) |
-| UI kit | Not adopted for M3 (owner 2026-11-11): plain CSS with logical properties and the native `<dialog>` | shadcn + Radix + Tailwind 4, Mantine 9, MUI 9 |
+| PDF | Pascal's floorplan PDF first; Electron `printToPDF` from our HTML + SVG for Arabic sheets (Chromium shapes Arabic) | @react-pdf/renderer (bidi via bidi-js), pdfkit + bidi-js |
+| Scan import (DXF) | No DXF reader until a real DXF sample from a scan app exists (owner 2026-11-11) | dxf-parser 1.1.2 (last published 2022-06) |
 
 Removed from V1 on 2026-11-11 (owner decision, see `decisions/0007-local-electron-desktop-app.md`): vite-plugin-pwa / serwist, IndexedDB outbox, File System Access API, a QR library, any hosting.

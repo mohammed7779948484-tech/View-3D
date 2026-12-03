@@ -6,17 +6,28 @@ enforces the import rules below.
 
 ## 1. The idea in one picture
 
+Target (Pascal-First, `decisions/0009`, `plans/pascal-first-plan.md`):
+
 ```
-            design document (JSON, integer micrometres)      <- the single source of truth
-                               |
-   +---------------+-----------+-----------+----------------+
-   |               |                       |                |
- rules          layout                 render-svg      (later) 3D view, PDF, BOM
- "is it valid?"  "place it for me"      "draw it"        all read the same document
+   Pascal scene graph (metres)  <- the only editable geometry      catalog + project product
+   walls, openings, columns, fixture nodes                         snapshots <- the only product specs
+        |                                                                   |
+        +---- Pascal native: editor, floorplan, WebGPU viewer, history, Usage Field, Spatial Grid,
+        |     Layout Clearance, floorItemFit, verifyScene, agent operations, MCP, exports
+        |
+        +---- src/retail (ours, pure): product -> node, retail checks (registerSceneCheck,
+              placementNotice), shared operations, retail layout search, import normalization, BOM
 ```
 
-Nothing keeps its own copy of the layout. The 2D plan, the 3D view, the bill of materials and
-every export are computed from the document each time. Editing means producing a new document.
+Nothing keeps its own copy of the layout: findings, layout options, plans, BOM and exports are
+derived from the scene and the snapshots each time.
+
+**Transition.** Sections 2 to 9 describe the code as it is today: the legacy integer-micrometre
+design document with `editor-2d` and `view-3d`. They stay valid until each part is retired by a
+gate of the plan; every retirement updates this file and `test/architecture` in the same change.
+Where they conflict with 0009 for new code, 0009 wins: new retail logic goes in `src/retail/`
+(imports `@pascal-app/core` public subpaths, `src/catalog`, `src/rules/config.ts`; no React, no
+Electron), its UI in `app/renderer/pascal/`.
 
 ## 2. Module map
 
@@ -33,6 +44,7 @@ from the folder's index, not from files inside another folder.
 | `src/render-svg` | The 2D plan as SVG; PNG export | `renderPlanSvg` (portable), `svgToPng` in `png.ts` (Node only) |
 | `src/import-scan` | Room scans: one adapter per scan app (RoomTrace JSON v2), shared normalization | `importRoomTrace`, `readRoomTrace`, `normalizeScan` |
 | `src/model-contract` | The model contract for product 3D files (`docs/MODEL_CONTRACT.md`) | `validateModel`, types `ModelProblem`, `ModelResult` |
+| `src/retail` | The retail extension of Pascal (0009): product snapshots and revisions, fixtures as Pascal `ItemNode`s | `productRevision`, `snapshotProduct`, `fixtureNode`, `fixtureRefOf`, `fixtureSizeProblem`, types `ProductSnapshot`, `FixtureRef` |
 | `src/capture` | A room typed wall by wall and its checks | `wallsToOutline`, `outlineToWalls`, `checkClosure`, `checkDiagonal`, `suspectsMatchingDiagonal`, `sanityWarnings` |
 
 ## 3. Dependency direction
@@ -49,12 +61,13 @@ render-svg  -> core, geometry
 capture     -> core, geometry, rules
 import-scan -> core, geometry, rules
 model-contract -> core
+retail      -> core, catalog, rules, layout, import-scan   (and @pascal-app/core public subpaths; layout = the retail search kept by gate G9)
 ```
 
 - Nothing under `src/` imports from `test/`.
 - `clipper2-ts` is imported only by `src/geometry/clip.ts`; `@resvg/resvg-js` only by
   `src/render-svg/png.ts`. A wrapped library has one importer so it can be replaced in one place.
-- `core`, `geometry`, `catalog`, `rules`, `layout`, `capture`, `import-scan` and `model-contract` are portable: no Node built-ins and no
+- `core`, `geometry`, `catalog`, `rules`, `layout`, `capture`, `import-scan`, `model-contract` and `retail` are portable: no Node built-ins and no
   DOM. They must run unchanged in a browser, a Web Worker and Node.
 - `rules` does not import `catalog`: rules work on the products embedded in the document.
 
@@ -137,7 +150,7 @@ used as sort keys in whole millimetres, so a sub-micrometre difference never dec
 ## 9. How the app will sit on the engine (Milestones 2 to 4)
 
 Decided in outline (owner, 2026-11-11, `decisions/0007-local-electron-desktop-app.md`); details
-in `plans/M2-M4-plan.md`. Built so far: `app/main` (the window, locked down; dialogs and file
+in `plans/pascal-first-plan.md`. Built so far: `app/main` (the window, locked down; dialogs and file
 access in `project-files.ts`), `app/preload` (the bridge), `app/shared` (types only: the bridge's
 requests and results) and `app/renderer` (`state/`, `storage/`, `i18n/`, the start and project
 screens; `components/ui/` holds the shadcn/ui components, `lib/utils.ts` their `cn()` helper, and
@@ -153,7 +166,9 @@ app/                          the desktop app                         imports ->
   preload/                    the narrow, typed API the renderer may call (no Node in the renderer):
                               window.view3d = openProject, openScan, saveProject, onCloseRequested,
                               closeWindow, loadCatalog, saveCatalog (catalog.json in userData, M3),
-                              openPascal (Pascal's window, decisions/0008 phase 1)
+                              openPascal(projectText?) (Pascal's window with the current project);
+                              pascal.ts: Pascal's window's own bridge, window.view3dPascal = loadCatalog, loadProject
+                              (with the main window's language), saveScene, saveQuotePdf (printToPDF in a hidden, script-less window)
   shared/                     types only, imported by main, preload and renderer
   renderer/                   the UI (React)
     state/                    the open document + undo history (the only mutable copy); placement-commands.ts:

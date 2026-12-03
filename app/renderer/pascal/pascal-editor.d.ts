@@ -5,7 +5,7 @@
  */
 import type { ComponentType } from 'react';
 
-/** `packages/editor/src/lib/scene.ts` in 1.1.4. */
+/** `packages/editor/src/lib/scene.ts` in 1.1.6. */
 export type SceneGraph = {
   nodes: Record<string, unknown>;
   rootNodeIds: string[];
@@ -14,7 +14,7 @@ export type SceneGraph = {
   installedPlugins?: string[];
 };
 
-/** The part of `EditorProps` (`packages/editor/src/components/editor/index.tsx`, 1.1.4) that the host passes. */
+/** The part of `EditorProps` (`packages/editor/src/components/editor/index.tsx`, 1.1.6) that the host passes. */
 export type EditorProps = {
   layoutVersion?: 'v1' | 'v2';
   projectId?: string | null;

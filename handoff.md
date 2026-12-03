@@ -1,55 +1,39 @@
-# Handoff: Milestone 3
+# Handoff: Pascal-First
 
 ## 1. Where we are
-- Milestone 3 (plan: `docs/plans/M2-M4-plan.md` section 2, with the owner's rulings of 2026-11-11).
-- Branch `claude/milestone-2-delivery-wgd3q6` (restarted from `main` after PR #2 merged). Draft PR: see the PR table.
-- Draft PR: https://github.com/mohammed7779948484-tech/View-3D/pull/3
-- Last commit: the 10g checkpoint (see `git log -1`). Questions 13-17 decided 2026-11-12 (NOTES, "Answered on 2026-11-12").
+- Milestones 1 to 3 merged (PRs 1-5 on `main`). Owner decision 2026-12-02: Pascal-First (`docs/decisions/0009-pascal-first-architecture.md`).
+  Plan: `docs/plans/pascal-first-plan.md`. Branch `claude/laughing-ride-nffnxq`, draft PR 6.
+- Done on this branch: Pascal 1.1.6, gates G1-G9 (results table at the end of the plan), the retail extension
+  (`src/retail/`), the MCP proof (`app/renderer/pascal/retail-mcp.ts`), and the first step 4 increments: the
+  project opens and saves in Pascal's window, with our retail panel (findings, products, layout) in Arabic and English.
 
 ## 2. Status
-| Item | Status | Note |
+| Step | Status | Note |
 |---|---|---|
-| 10a engine split | proven | golden hashes + snapshots unchanged; CI green Ubuntu + Windows |
-| Spike: 3D (three + R3F, WebGL) | proven | CI green Ubuntu + Windows; laptop number waits for the owner's run |
-| Spike: worker from file:// | proven | worker bytes = Node bytes; CI green |
-| 1 catalog | proven | 35 Vitest + 8 e2e; CI green |
-| 2 place/move/rotate 2D | proven | 26 Vitest + 12 e2e (incl. 6 drag regression); CI green Ubuntu, Windows, installer |
-| 3 live validation | proven | 70 Vitest + 3 e2e; 16.2 ms for 40 fixtures; CI green |
-| 4 snapping | proven | 15 Vitest + 2 e2e; CI green |
-| 5 worker | proven | 9 Vitest + 2 e2e; same bytes as Node; CI green |
-| 6 option picker | proven | 52 Vitest + 3 e2e; CI green |
-| 7 3D view | proven | 4 e2e; boxes = document within 1 mm; CI green |
-| 8 3D select/move | proven | 4 e2e; 2D edit = 3D edit, byte-identical; CI green |
-| 9 model contract | proven | 15 Vitest; three's loader agrees; CI green |
-| 10b ranking | proven | 24 Vitest; one option pair swapped (gallery); CI green |
-| 10c swap and relocate | parked (decided: wait) | no shop leaves room for more (measured); waits for a real shop that shows it |
-| 10d free-standing counter | parked (a built, rotation red) | patch in docs/parked/m3-10d-open-floor-counter.patch (code + tests); island rows after an open-floor block differ in a turned shop |
-| 10e L-block without right angle | parked (decided: after 10d) | no shop gains in its best options (measured) |
-| 10f service side | done | proven; the three counter showcases served from the back, judged from the website photos (answer 14); the Stand showcase stays front |
-| 10g score weights | done | 30/12/8/10/10/15/15; test 7c12389 (+ e457834); option 1 unchanged everywhere; lower options reorder in angled-entrance and benchmark; golden + gallery regenerated |
-| Review of PR 3 | 8 fixes | tests first (26fae27, 70a5128, 8f844bc); 908 Vitest + 112 e2e; open: pointer-cancel in a 3D drag left untested and unfixed |
+| 0 Pascal 1.1.4 -> 1.1.6 | done | `test/pascal/api.test.ts`; CI green on Ubuntu and Windows |
+| 1 Gates G1-G9 | done | results table at the end of the plan; G9 also covers the MiniZinc spike (not adopted) |
+| 2 Retail extension | done (logic) | `src/retail/`: snapshots, fixture nodes, geometric + walking findings, operations, layout on the scene (stale refused), legacy import, scan import; parity: 23 legacy violation cases and 6 scenarios agree |
+| 3 MCP proof + agent assessment | done in-process | `app/renderer/pascal/retail-mcp.ts` + its test; assessment in NOTES. Not done: a transport from outside the app (stdio/loopback via main) |
+| 4 Pascal becomes the app | in progress | done: project opens/saves in Pascal's window; retail panel (findings, Place, layout, entrance marking, option score and leftovers, quote) in Arabic and English; warnings while dragging (`placementNotice`). Not done: wall-unit snapping while dragging (Pascal has no public floor-snap hook; only warnings), retiring editor-2d / view-3d / state and the main window's project screen |
+| 5 Outputs | partly | bill of materials and quote (panel + PDF via printToPDF, Arabic and English). Pascal's own editor offers its floorplan/image exports; not yet checked offline in our window |
+| Open | NOTES question 23 | the layout search's walking check: Usage Field is 0.1-0.25 s a measure, the search makes 153-683 per layout (G4 row) |
 
-## 3. Next step (owner, 2026-11-12: polish before Milestone 4)
-Owner rulings of 2026-11-12: rulings 4 (no drei) and 5 (plain CSS) are reversed: adopt shadcn/ui +
-Tailwind and drei, rebuild the UI with them. The place is a shop, never a "room", in every UI text
-(en and ar). Licences: personal local use, so an open-source licence is never a reason to refuse a
-tool; paid things still need his yes.
-Order:
-1. DONE (3cb6cfc) UI wording: "room" -> "shop" everywhere the owner reads (en + ar), tests updated first.
-2. DONE 2D editor, found by hand: clicking the first corner does not close the outline; no line follows
-   the mouse while drawing; no grid or scale on the empty drawing area; "Finish" is disabled with no
-   reason (ceiling height missing); short walls' length labels overlap (imported scan, walls 3-5);
-   scan and capture messages say mm whatever the unit.
-3. RoomTrace: JSON v2 import works on the owner's sample. RoomTrace also exports DXF/PDF/USDZ
-   (forum source only); DXF import waits for a sample file from the owner.
-4. DONE (936cb9a, 9041ec6) Rebuild the UI with shadcn/ui + Tailwind (layout, panels, dialogs) and the 3D with drei (doors
-   and windows cut into the walls, fixture names, better light).
-5. DONE (2cd93ce) Score notes worded per term in the chosen language and unit (engine gives values).
+## 3. Next step
+1. Owner's answer to question 23 decides how `src/layout` loses its legacy geometry (recommended: keep the
+   legacy walking check as the search's pre-filter, Usage Field authoritative); until then `src/geometry`
+   and `walkingViolations` stay.
+2. Retire the legacy UI (editor-2d, view-3d, state, the project screen): the main window keeps the start
+   screen (type walls, draw, import scan, open file, catalog, diagnostics) and hands every room to Pascal.
+   Their e2e specs go with them only where a Pascal-window test covers the same behaviour.
+3. Check Pascal's own floorplan/PDF/image exports offline in our window (no remote request).
+4. MCP from outside the app, if the owner wants it (a loopback port is a new surface: ask first).
 
 ## 4. Waiting for the owner
+- Question 23 (layout engine split), the upstream report of `planFootprintCorners` (public), the links of
+  "AI Layout Studio" and "Aedifex".
 - Run Diagnostics > Test 3D speed on the laptop once, send a photo (30 fps proof).
-- Which real products open from the back (he sets it in the catalog form when he checks a unit).
-- Merging PR 3.
+- Which real products open from the back; product sizes and prices (NOTES questions 1-5).
+- Merging the draft PR of this branch.
 
 ## 5. How to resume
 ```bash
@@ -58,20 +42,12 @@ node node_modules/electron/install.js   # this container skips Electron's downlo
 pnpm typecheck && pnpm test
 xvfb-run -a pnpm test:e2e
 ```
-Traps: Electron needs `--no-sandbox` as root (the e2e launcher adds it). A visible window gets
-software WebGL without a GPU; the no-WebGL case needs `--disable-gpu --disable-software-rasterizer`.
+Traps: Electron needs `--no-sandbox` as root (the e2e launcher adds it). Pascal needs WebGPU; tests
+use `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. Usage Field checks are off until
+`setSdfChecks(true)`. Context7 has no pages for usage-field, layout-clearance or distribution: read
+the installed package's `exports` and `.d.ts`.
 
-## 6. Decisions made this milestone
-- 10f: `serviceSide` optional on Product; a rear product gets a staff zone in `accessZones`; the engine follows through its rule checks.
-- 3D editing: `BoxEditing` in view-3d.tsx uses the 2D commands; tests drive it via `__view3dScene.screenOf` in Top view.
-- 3D: `app/renderer/view-3d/view-3d.tsx`; no-WebGL test = `--disable-gpu --disable-software-rasterizer` (a visible window has software WebGL otherwise).
-- Option picker: `useLayoutOption` in placement-commands; `unplacedText` words did-not-fit by code.
-- Live validation: `violationText` in `app/renderer/i18n/messages.ts`, keys `violations.<rule>.<detail|default>`.
-- 2D editing: commands in `app/renderer/state/placement-commands.ts` (recipes, one undo step each); `quarterTurn` in `src/rules/snap.ts`.
-- Catalog: `src/catalog/catalog-file.ts` (pure) + `app/main/catalog-file.ts`; tests isolate it with `launchApp({ userDataDir })` (`--user-data-dir`).
-- Worker: `app/renderer/worker/layout.worker.ts` answers with JSON text; same bytes as Node (`docs/STACK.md`).
-- 3D: three 0.187.0 + R3F 9.8.2, instanced Lambert boxes, units.ts only conversion; tests read `window.__view3dScene.describe()` (`docs/STACK.md`).
-- 10a: layout engine in phase files; `test/layout/golden-hashes.json` guards output (`pnpm snapshots:update` rewrites it).
-- Ranking key `placed + complete block`, tie: complete block, then score (`docs/decisions/0003`).
-- Catalog file on the laptop, seeded from the repo; Confirm marks a product verified (plan, rulings).
-- No drei, no UI kit (`docs/STACK.md`). Red fixtures in 3D. Rear access = staff zone. Software 3D off. Benchmark on Diagnostics.
+## 6. Decisions made
+- 0009 Pascal-First, with its ten decisions; supersedes 0004, part of 0001, 0008 phases 3-5.
+- Pascal residential defaults (0.90 m passage, 8 cm gap) never replace `src/rules/config.ts`.
+- Not added without a failed gate: Recast Navigation, Flatten JS, OR-Tools.
