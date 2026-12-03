@@ -9,7 +9,9 @@ import { isAgentRefusal } from '@pascal-app/core/agent-tools';
 import type { SceneChanges } from '@pascal-app/core/agent-operations';
 import { useTranslation } from 'react-i18next';
 import type { Product } from '../../../src/core/index';
-import { projectSnapshots, retailFindings, retailLayout, retailOperations, walkingFindings } from '../../../src/retail/index';
+import { billOfMaterials, projectSnapshots, retailFindings, retailLayout, retailOperations, walkingFindings } from '../../../src/retail/index';
+import type { PascalBridge } from '../../shared/project-api';
+import { dollars, quoteSheetHtml } from './quote-sheet';
 import type { LayoutProposal } from '../../../src/retail/index';
 
 type Nodes = Parameters<typeof retailFindings>[0];
@@ -100,6 +102,25 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
       const retail = (metadata['retail'] ?? {}) as Record<string, unknown>;
       apply({ update: [{ id: door.id, data: { metadata: { ...metadata, retail: { ...retail, entrance } } } as never }] });
     });
+  const bom = useMemo(() => billOfMaterials(nodes as never), [nodes]);
+  const shopName = (Object.values(nodes).find((n) => n.type === 'zone') as { name?: string } | undefined)?.name ?? '';
+  const savePdf = (): void => {
+    const html = quoteSheetHtml(
+      bom,
+      {
+        title: t('retail.quote.title'),
+        shop: shopName,
+        priceUnknown: t('retail.quote.priceUnknown'),
+        unverified: t('retail.quote.unverified'),
+        notFinal: t('retail.quote.notFinal'),
+        unpriced: t('retail.quote.unpriced', { count: bom.unpricedQuantity }),
+        total: t('retail.quote.total'),
+      },
+      i18n.language,
+      i18n.dir() === 'rtl' ? 'rtl' : 'ltr',
+    );
+    void (globalThis as { view3dPascal?: PascalBridge }).view3dPascal?.saveQuotePdf(html);
+  };
   const placeable = (v: Product['variants'][number]): boolean => v.widthUm !== null && v.depthUm !== null && v.heightUm !== null;
   const dir = i18n.dir();
   return (
@@ -119,6 +140,26 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
             <li key={`${f.type}:${f.nodeIds.join(',')}:${i}`}>{t(`retail.findings.${f.type}`, { names: names(f.nodeIds) })}</li>
           ))}
         </ul>
+      </section>
+      <section data-testid="retail-quote" dir={dir}>
+        <h3>{t('retail.quote.title')}</h3>
+        <ul>
+          {bom.lines.map((l) => (
+            <li key={`${l.productId}/${l.variantId}`} data-product={l.productId} data-variant={l.variantId}>
+              {l.quantity} × <bdi>{l.name}</bdi>{' '}
+              {l.lineTotalCents === null ? t('retail.quote.priceUnknown') : <bdi>{dollars(l.lineTotalCents)}</bdi>}
+              {l.price === 'unverified' && <small> ({t('retail.quote.unverified')})</small>}
+            </li>
+          ))}
+        </ul>
+        <div data-testid="quote-total">
+          {t('retail.quote.total')}: <bdi>{dollars(bom.knownTotalCents)}</bdi>
+          {!bom.complete && <div>{t('retail.quote.notFinal')}</div>}
+          {bom.unpricedQuantity > 0 && <div>{t('retail.quote.unpriced', { count: bom.unpricedQuantity })}</div>}
+        </div>
+        <button type="button" onClick={savePdf}>
+          {t('retail.quote.savePdf')}
+        </button>
       </section>
       <section data-testid="retail-products">
         <h3>{t('retail.productsTitle')}</h3>

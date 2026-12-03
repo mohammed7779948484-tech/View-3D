@@ -43,3 +43,16 @@ export async function writeProjectFile(path: string, text: string): Promise<{ ok
     return { ok: false, code: 'write-failed', message: `The file "${basename(path)}" could not be saved (${(error as NodeJS.ErrnoException).code ?? 'error'}).` };
   }
 }
+
+/** Writes bytes (a PDF) the same atomic way as project text. */
+export async function writeBinaryFile(path: string, bytes: Uint8Array): Promise<{ ok: true } | { ok: false; code: 'write-failed'; message: string }> {
+  const temporary = join(dirname(path), `.${basename(path)}.saving`);
+  try {
+    await writeFile(temporary, bytes);
+    await renameWithRetry(temporary, path);
+    return { ok: true };
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => undefined);
+    return { ok: false, code: 'write-failed', message: `The file "${basename(path)}" could not be saved (${(error as NodeJS.ErrnoException).code ?? 'error'}).` };
+  }
+}

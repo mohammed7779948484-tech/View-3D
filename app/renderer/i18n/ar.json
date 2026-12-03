@@ -537,6 +537,15 @@
     "noDoors": "لا يوجد باب بعد: أضف باباً بأداة الباب في Pascal.",
     "doorsTitle": "الأبواب",
     "score": "النتيجة {{score}}",
-    "unplaced": "{{name}} × {{quantity}} لم يوضع"
+    "unplaced": "{{name}} × {{quantity}} لم يوضع",
+    "quote": {
+      "title": "عرض السعر",
+      "priceUnknown": "السعر غير معروف",
+      "unverified": "السعر غير مؤكد",
+      "notFinal": "غير نهائي: بعض الأسعار غير معروفة أو غير مؤكدة.",
+      "unpriced": "{{count}} قطعة بلا سعر ليست في المجموع.",
+      "total": "المجموع",
+      "savePdf": "احفظ عرض السعر PDF"
+    }
   }
 }

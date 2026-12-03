@@ -10,7 +10,7 @@ import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseDesignDocument } from '../../src/core/index';
 import type { OpenResult, SaveRequest, SaveResult } from '../shared/project-api';
-import { readProjectFile, writeProjectFile } from './project-files';
+import { readProjectFile, writeBinaryFile, writeProjectFile } from './project-files';
 import { loadCatalogFile, saveCatalogFile } from './catalog-file';
 import { PASCAL_PAGE_URL, PASCAL_SCHEME, pascalFilePath } from './pascal-protocol';
 
@@ -32,6 +32,7 @@ function allowedRequest(url: string): boolean {
 }
 const PROJECT_FILTERS = [{ name: 'View-3D project', extensions: ['json'] }];
 const SCAN_FILTERS = [{ name: 'Room scan (RoomTrace JSON)', extensions: ['json'] }];
+const PDF_FILTERS = [{ name: 'PDF', extensions: ['pdf'] }];
 /** Characters Windows does not allow in a file name. */
 const NOT_IN_FILE_NAMES = /[\\/:*?"<>|]/g;
 /** A project file is a few hundred kilobytes; anything far bigger is not one of ours. */
@@ -185,6 +186,24 @@ const fromPascal = (event: IpcMainInvokeEvent): boolean => pascalWindow !== null
 ipcMain.handle('pascal:project', (event) => {
   if (!fromPascal(event) || pascalProject === null) return { status: 'none', language: pascalLanguage };
   return { status: 'project', text: pascalProject, language: pascalLanguage };
+});
+/**
+ * The quote sheet as a PDF (plan step 5): the page's HTML is printed by Chromium (so Arabic is shaped) in a
+ * hidden window with no script, no bridge and the same offline rules, then saved where the owner chooses.
+ */
+ipcMain.handle('pascal:quote-pdf', async (event, html: unknown) => {
+  if (!fromPascal(event) || typeof html !== 'string' || html.length > MAX_PROJECT_TEXT) return { status: 'cancelled' };
+  const sheet = new BrowserWindow({ show: false, webPreferences: { javascript: false, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  try {
+    await sheet.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+    const pdf = await sheet.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
+    const choice = await dialog.showSaveDialog(pascalWindow!, { defaultPath: 'Quote.pdf', filters: PDF_FILTERS });
+    if (choice.canceled || choice.filePath === undefined || choice.filePath === '') return { status: 'cancelled' };
+    const written = await writeBinaryFile(choice.filePath, pdf);
+    return written.ok ? { status: 'saved', fileName: basename(choice.filePath) } : { status: 'failed', code: written.code, fileName: basename(choice.filePath), message: written.message };
+  } finally {
+    sheet.destroy();
+  }
 });
 ipcMain.handle('pascal:catalog', (event) => {
   if (!fromPascal(event)) throw new Error('pascal:catalog: refused');

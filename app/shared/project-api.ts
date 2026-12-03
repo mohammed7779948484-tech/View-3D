@@ -39,4 +39,6 @@ export type PascalBridge = {
   loadCatalog(): Promise<CatalogLoadResult>;
   loadProject(): Promise<PascalProjectResult>;
   saveScene(text: string): Promise<SaveResult>;
+  /** Prints the quote sheet (HTML) to PDF in the main process and saves it where the owner chooses. */
+  saveQuotePdf(html: string): Promise<SaveResult>;
 };

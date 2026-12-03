@@ -537,6 +537,15 @@
     "noDoors": "No door yet: add one with Pascal's door tool.",
     "doorsTitle": "Doors",
     "score": "Score {{score}}",
-    "unplaced": "{{name}} × {{quantity}} not placed"
+    "unplaced": "{{name}} × {{quantity}} not placed",
+    "quote": {
+      "title": "Quote",
+      "priceUnknown": "price unknown",
+      "unverified": "price not confirmed",
+      "notFinal": "Not final: some prices are unknown or not confirmed.",
+      "unpriced": "{{count}} item(s) without a price are not in the total.",
+      "total": "Total",
+      "savePdf": "Save quote as PDF"
+    }
   }
 }

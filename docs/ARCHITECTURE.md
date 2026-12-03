@@ -168,7 +168,7 @@ app/                          the desktop app                         imports ->
                               closeWindow, loadCatalog, saveCatalog (catalog.json in userData, M3),
                               openPascal(projectText?) (Pascal's window with the current project);
                               pascal.ts: Pascal's window's own bridge, window.view3dPascal = loadCatalog, loadProject
-                              (with the main window's language), saveScene
+                              (with the main window's language), saveScene, saveQuotePdf (printToPDF in a hidden, script-less window)
   shared/                     types only, imported by main, preload and renderer
   renderer/                   the UI (React)
     state/                    the open document + undo history (the only mutable copy); placement-commands.ts:
