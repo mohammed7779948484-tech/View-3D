@@ -11,22 +11,26 @@
 | Step | Status | Note |
 |---|---|---|
 | 0 Pascal 1.1.4 -> 1.1.6 | done | `test/pascal/api.test.ts`; CI green on Ubuntu and Windows |
-| 1 Gates G1-G9 | done | results and classes in the plan's gate table; tests in `test/pascal/` and `test/spikes/g7-*`, `g8-*` |
-| 2 Retail extension | done (logic) | `src/retail/`: snapshots, fixture nodes, geometric + walking findings, operations, layout on the scene (stale refused), legacy import, scan import; parity: 23 legacy violation cases and 6 scenarios agree. UI and worker wiring are step 4 |
-| 3 MCP proof + agent assessment | done in-process | `app/renderer/pascal/retail-mcp.ts` + `test/app/renderer/pascal/retail-mcp.test.ts`; assessment in NOTES. Electron transport (stdio/loopback) is step 4 |
-| 4 Pascal becomes the app, legacy retired | to do | only after the step 2 replacements |
-| 5 Outputs | to do | |
-| Open problem | NOTES question 22 | intermittent popErrorScope on Ubuntu CI |
+| 1 Gates G1-G9 | done | results table at the end of the plan; G9 also covers the MiniZinc spike (not adopted) |
+| 2 Retail extension | done (logic) | `src/retail/`: snapshots, fixture nodes, geometric + walking findings, operations, layout on the scene (stale refused), legacy import, scan import; parity: 23 legacy violation cases and 6 scenarios agree |
+| 3 MCP proof + agent assessment | done in-process | `app/renderer/pascal/retail-mcp.ts` + its test; assessment in NOTES. Not done: a transport from outside the app (stdio/loopback via main) |
+| 4 Pascal becomes the app | in progress | done: project opens/saves in Pascal's window; retail panel (findings, Place, layout, entrance marking, option score and leftovers, quote) in Arabic and English; warnings while dragging (`placementNotice`). Not done: wall-unit snapping while dragging (Pascal has no public floor-snap hook; only warnings), retiring editor-2d / view-3d / state and the main window's project screen |
+| 5 Outputs | partly | bill of materials and quote (panel + PDF via printToPDF, Arabic and English). Pascal's own editor offers its floorplan/image exports; not yet checked offline in our window |
+| Open | NOTES question 23 | the layout search's walking check: Usage Field is 0.1-0.25 s a measure, the search makes 153-683 per layout (G4 row) |
 
 ## 3. Next step
-Step 4: the Pascal window opens and saves real projects (legacy files through `importLegacyDocument`),
-our panels (catalog, findings, layout options, scan review) as Pascal host panels in Arabic and English,
-the MCP server reachable on loopback from Electron's main; then retire the legacy editors and engines
-the gates marked "replace" (G2, G3, G6, G7), updating ARCHITECTURE.md and test/architecture each time.
-Known limits: the layout search still runs on src/layout + src/rules (G9 kept the retail objectives; its
-validity machinery is to move onto src/retail checks); the Usage Field reads ~5 mm low under 0.6 m.
+1. Owner's answer to question 23 decides how `src/layout` loses its legacy geometry (recommended: keep the
+   legacy walking check as the search's pre-filter, Usage Field authoritative); until then `src/geometry`
+   and `walkingViolations` stay.
+2. Retire the legacy UI (editor-2d, view-3d, state, the project screen): the main window keeps the start
+   screen (type walls, draw, import scan, open file, catalog, diagnostics) and hands every room to Pascal.
+   Their e2e specs go with them only where a Pascal-window test covers the same behaviour.
+3. Check Pascal's own floorplan/PDF/image exports offline in our window (no remote request).
+4. MCP from outside the app, if the owner wants it (a loopback port is a new surface: ask first).
 
 ## 4. Waiting for the owner
+- Question 23 (layout engine split), the upstream report of `planFootprintCorners` (public), the links of
+  "AI Layout Studio" and "Aedifex".
 - Run Diagnostics > Test 3D speed on the laptop once, send a photo (30 fps proof).
 - Which real products open from the back; product sizes and prices (NOTES questions 1-5).
 - Merging the draft PR of this branch.
