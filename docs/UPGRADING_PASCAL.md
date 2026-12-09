@@ -1,8 +1,9 @@
 # Upgrading Pascal's packages
 
 How to move `@pascal-app/core`, `viewer`, `editor` and `nodes` to a new version
-(`decisions/0008-pascal-editor-foundation.md`). Do it on its own branch, as its own pull request,
-never together with other work.
+(`decisions/0008-pascal-editor-foundation.md`, `0009` decision 10). Do it as its own step and its own
+commits, never mixed with feature work. Include `@pascal-app/mcp` and `@pascal-app/geometry-script`
+once adopted, at the same version.
 
 ## 1. Read what changed
 
