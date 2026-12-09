@@ -25,8 +25,10 @@ export type RetailFindingType =
   | 'retail_decompression'
   | 'retail_window_blocked'
   | 'retail_not_on_wall'
-  | 'retail_access_blocked';
-export type RetailFinding = { type: RetailFindingType; message: string; severity: 'warning'; nodeIds: string[] };
+  | 'retail_access_blocked'
+  | 'retail_walls_open';
+/** `values` fill the sentence's placeholders where it has numbers (a gap in whole millimetres). */
+export type RetailFinding = { type: RetailFindingType; message: string; severity: 'warning'; nodeIds: string[]; values?: Record<string, number> };
 
 type Ring = [number, number][];
 type Nodes = Record<string, AnyNode>;
@@ -123,11 +125,49 @@ function backCorners(f: ItemNode): [Vec, Vec] {
 
 const label = (n: ItemNode): string => `"${n.name ?? n.id}" (${n.id})`;
 
+/**
+ * Principle 1: the walls of each level close. A wall end counts as joined when another wall of its level passes
+ * within the closure tolerance of it (a corner or a T); the open ends left are paired nearest first, and each
+ * pair is a gap: its two walls and its size in whole millimetres. An odd end left over (a lone stub) is not a gap.
+ */
+function openWallFindings(all: readonly AnyNode[], config: PlanningConfig): RetailFinding[] {
+  const tolerance = config.wallClosureToleranceUm / UM_PER_M;
+  const byLevel = new Map<string, { id: string; start: Vec; end: Vec }[]>();
+  for (const n of all) {
+    const w = n as AnyNode & { start?: Vec; end?: Vec };
+    if (n.type !== 'wall' || !w.start || !w.end) continue;
+    const level = n.parentId ?? '';
+    byLevel.set(level, [...(byLevel.get(level) ?? []), { id: n.id, start: w.start, end: w.end }]);
+  }
+  const out: RetailFinding[] = [];
+  for (const level of [...byLevel.keys()].sort()) {
+    const walls = byLevel.get(level)!;
+    const open = walls.flatMap((w) =>
+      [w.start, w.end].filter((p) => !walls.some((o) => o.id !== w.id && toSegment(p, o.start, o.end) <= tolerance)).map((p) => ({ id: w.id, p })),
+    );
+    const pairs: { a: (typeof open)[number]; b: (typeof open)[number]; gap: number }[] = [];
+    for (let i = 0; i < open.length; i++)
+      for (let j = i + 1; j < open.length; j++) if (open[i]!.id !== open[j]!.id) pairs.push({ a: open[i]!, b: open[j]!, gap: Math.hypot(open[i]!.p[0] - open[j]!.p[0], open[i]!.p[1] - open[j]!.p[1]) });
+    pairs.sort((x, y) => x.gap - y.gap);
+    const used = new Set<(typeof open)[number]>();
+    for (const { a, b, gap } of pairs) {
+      if (used.has(a) || used.has(b)) continue;
+      used.add(a);
+      used.add(b);
+      const gapMm = Math.round(gap * 1000);
+      const ids = [a.id, b.id].sort();
+      out.push({ ...finding('retail_walls_open', ids, `The walls do not close: a gap of ${gapMm} mm between ${ids.join(' and ')}.`), values: { gapMm } });
+    }
+  }
+  return out;
+}
+
 export function retailFindings(nodes: Nodes, snapshots: readonly ProductSnapshot[], config: PlanningConfig = defaultConfig): RetailFinding[] {
   const out: RetailFinding[] = [];
   const all = Object.keys(nodes).sort().map((id) => nodes[id]!);
   const fixtures = all.filter((n): n is ItemNode => n.type === 'item' && fixtureRefOf(n) !== null);
   const levelOf = (n: AnyNode): string => n.parentId ?? '';
+  out.push(...openWallFindings(all, config));
 
   for (const f of fixtures) {
     const problem = fixtureSizeProblem(f, snapshots);

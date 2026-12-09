@@ -16,7 +16,7 @@ const bridge: ProjectBridge = {
   closeWindow: () => ipcRenderer.send('window:close'),
   loadCatalog: () => ipcRenderer.invoke('catalog:load'),
   saveCatalog: (text: string) => ipcRenderer.invoke('catalog:save', text),
-  openPascal: (projectText?: string, language?: 'en' | 'ar') => ipcRenderer.send('pascal:open', projectText, language),
+  openPascal: (projectText?: string, language?: 'en' | 'ar', mode?: 'speed-test') => ipcRenderer.send('pascal:open', projectText, language, mode),
 };
 
 contextBridge.exposeInMainWorld('view3d', bridge);

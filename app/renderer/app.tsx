@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DisplayUnit } from '../../src/core/index';
+import type { DisplayUnit, Room } from '../../src/core/index';
 import { importRoomTrace } from '../../src/import-scan/index';
+import type { ScanImportResult } from '../../src/import-scan/index';
 import { sceneFromScan } from '../../src/retail/index';
 import { DiagnosticsPage } from './diagnostics/diagnostics-page';
 import { CatalogScreen } from './catalog/catalog-screen';
@@ -15,6 +16,7 @@ import { isSceneFile, sceneFileText } from './pascal/project-scene';
 import { LANGUAGES } from './i18n';
 import { bridge } from './storage/bridge';
 import { readDocument } from './storage/project-file';
+import { ScanReview } from './start/scan-review';
 
 /** True for a scene saved from Pascal's window (not a design document). */
 function isSceneText(text: string): boolean {
@@ -26,7 +28,8 @@ function isSceneText(text: string): boolean {
 }
 
 type Problem = { message: string; details: string[] };
-type Screen = 'start' | 'diagnostics' | 'catalog';
+type Screen = 'start' | 'scan' | 'diagnostics' | 'catalog';
+type Scanned = { scan: Extract<ScanImportResult, { ok: true }>; fileName: string };
 
 const UNITS: readonly DisplayUnit[] = ['mm', 'cm', 'm', 'in', 'ft-in'];
 
@@ -40,6 +43,7 @@ export function App() {
   const [problem, setProblem] = useState<Problem | null>(null);
   const [screen, setScreen] = useState<Screen>('start');
   const [unit, setUnit] = useState<DisplayUnit>('cm');
+  const [scanned, setScanned] = useState<Scanned | null>(null);
 
   useEffect(() => {
     document.title = t('app.title');
@@ -80,7 +84,17 @@ export function App() {
     }
     const imported = importRoomTrace(json);
     if (!imported.ok) return setProblem({ message: imported.errors.map((e) => t(`scan.errors.${e.code}`)).join(' '), details: [] });
-    const scene = sceneFromScan(imported, { kind: 'roomtrace', fileName: result.fileName }, t('project.newName'));
+    setProblem(null);
+    setScanned({ scan: imported, fileName: result.fileName });
+    setScreen('scan');
+  }
+
+  /** The reviewed room becomes a Pascal scene; every window was decided, so none is left pending. */
+  async function useScannedRoom(room: Room): Promise<void> {
+    if (scanned === null) return;
+    const scene = sceneFromScan({ ...scanned.scan, room, pendingWindows: [] }, { kind: 'roomtrace', fileName: scanned.fileName }, t('project.newName'));
+    setScanned(null);
+    setScreen('start');
     await openPascal(sceneFileText({ nodes: scene.nodes as Record<string, unknown>, rootNodeIds: scene.rootNodeIds }));
   }
 
@@ -118,6 +132,19 @@ export function App() {
           </label>
         </div>
       </header>
+      {screen === 'scan' && scanned !== null && (
+        <ScanReview
+          room={scanned.scan.room}
+          pendingWindows={scanned.scan.pendingWindows}
+          findings={scanned.scan.findings}
+          unit={unit}
+          onUse={(room) => void useScannedRoom(room)}
+          onBack={() => {
+            setScanned(null);
+            setScreen('start');
+          }}
+        />
+      )}
       {screen === 'diagnostics' && <DiagnosticsPage onBack={() => setScreen('start')} />}
       {screen === 'catalog' && <CatalogScreen unit={unit} onBack={() => setScreen('start')} />}
       {screen === 'start' && (

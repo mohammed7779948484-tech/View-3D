@@ -113,11 +113,14 @@ Electron's V8 and Node's V8 give the same layout. 200 ms in the worker against 2
 the 9-product test shop (this container). The owner can time it on his laptop: Diagnostics, "Test
 layout speed".
 
-Frame times are measured between animation frames, so they cannot go below the display's refresh
-interval (16.7 ms at 60 Hz): every setup here holds 60 frames per second even in software. These are
-CI numbers, not the owner's laptop. His laptop is measured with Diagnostics, "Test 3D speed" (one
-click; it shows PASS when setup A's median is at most 33.3 ms and its p95 at most 50 ms, the 30
-frames per second target). Not measured yet: his integrated graphics.
+Legacy three.js view retired (plan step 4); the numbers above were its M3 spike. Pascal's WebGPU viewer is
+now the only 3D view. Diagnostics, "Test 3D speed" opens Pascal's window with the L-shaped test shop and 60
+stand showcases (`app/renderer/diagnostics/speed-scene.ts`), turns the camera with Pascal's own
+`camera-controls:orbit-cw` event and counts the frames Pascal draws (`GPUCanvasContext.getCurrentTexture`
+calls, as in decisions/0008) for at least 5 s and 30 frames; it shows the typical (median) and slowest 5 %
+(p95) frame time, the frame count and the graphics adapter, and says "smooth enough" when p95 is at most
+33.4 ms (30 frames per second). CI and this container (SwiftShader, software): about 550 ms a frame with 60
+fixtures, so only the shape of the result is tested. Not measured yet: the owner's integrated graphics.
 
 Risks: three adds about 1.2 MB to the renderer bundle (3.3 MB in all); it loads from disk, so the
 start is not affected noticeably. Without a GPU, a visible Electron 45 window still gets WebGL from

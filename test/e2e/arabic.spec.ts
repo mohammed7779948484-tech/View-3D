@@ -61,20 +61,6 @@ function world(page: Page, xMm: number, yMm: number): Promise<{ x: number; y: nu
 const bodyText = (page: Page): Promise<string> => page.evaluate('document.body.innerText') as Promise<string>;
 const lines = (text: string): string[] => text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
 
-async function typeL(page: Page, lang: 'en' | 'ar'): Promise<void> {
-  const name = (key: string, en: string, n?: number) => (lang === 'ar' ? ar(key, n === undefined ? {} : { n }) : en);
-  const lengths = ['900', '400', '300', '300', '600', '700'];
-  const angles = ['90', '90', '270', '90', '90', '90'];
-  await page.getByRole('button', { name: name('start.typeWalls', 'Type the walls'), exact: true }).click();
-  await expect(page.getByRole('textbox', { name: name('room.ceiling', 'Ceiling height'), exact: true })).toBeVisible(FIRST);
-  await page.getByRole('textbox', { name: name('room.ceiling', 'Ceiling height'), exact: true }).fill('300');
-  for (let i = 4; i < lengths.length; i++) await page.getByRole('button', { name: name('walls.add', 'Add a wall'), exact: true }).click();
-  for (let i = 0; i < lengths.length; i++) {
-    await page.getByRole('textbox', { name: name('walls.length', `Wall ${i + 1} length`, i + 1), exact: true }).fill(lengths[i]!);
-    await page.getByRole('textbox', { name: name('walls.angle', `Wall ${i + 1} end angle`, i + 1), exact: true }).fill(angles[i]!);
-  }
-}
-
 test('the language box switches the page between English left to right and Arabic right to left', async () => {
   const page = await h.launch();
   await expect(languageBox(page, 'Language')).toBeVisible(FIRST);

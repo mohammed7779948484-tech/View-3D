@@ -15,7 +15,7 @@ import { dollars, quoteSheetHtml } from './quote-sheet';
 import type { LayoutProposal } from '../../../src/retail/index';
 
 type Nodes = Parameters<typeof retailFindings>[0];
-type Finding = { type: string; nodeIds: string[] };
+type Finding = { type: string; nodeIds: string[]; values?: Record<string, number> };
 /** The walking check takes a few hundred milliseconds: it runs once the scene has been still this long. */
 const FINDINGS_DELAY_MS = 300;
 
@@ -137,7 +137,7 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
         <ul>
           {findings.length === 0 && <li>{t('retail.findings.none')}</li>}
           {findings.map((f, i) => (
-            <li key={`${f.type}:${f.nodeIds.join(',')}:${i}`}>{t(`retail.findings.${f.type}`, { names: names(f.nodeIds) })}</li>
+            <li key={`${f.type}:${f.nodeIds.join(',')}:${i}`}>{t(`retail.findings.${f.type}`, { names: names(f.nodeIds), walls: names(f.nodeIds), gap: f.values?.gapMm })}</li>
           ))}
         </ul>
       </section>

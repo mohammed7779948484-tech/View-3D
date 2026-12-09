@@ -175,7 +175,9 @@ app/                          the desktop app                         imports ->
   renderer/                   the main window (React): the start screen only. New shop, Open a project (a saved
                               scene or a legacy design document) and Import a shop scan (made a Pascal scene by
                               src/retail sceneFromScan) all open Pascal's window; the catalog and diagnostics stay here
-    diagnostics/              the owner's one-click layout speed test
+    start/                    scan-review.tsx: "Check the scan" before a scanned shop opens in Pascal
+    diagnostics/              the owner's one-click speed tests: Pascal's 3D view with 60 fixtures (speed-scene.ts,
+                              measured by pascal/speed-meter.tsx) and the layout in its worker
     worker/                   runs src/layout off the UI thread: layout.worker.ts answers with the JSON
                               text, so the page gets autoLayout's exact bytes; run-layout.ts starts and cancels a run
     catalog/                  the owner's catalog screen and product form (M3); the file itself is

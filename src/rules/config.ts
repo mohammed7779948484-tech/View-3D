@@ -24,6 +24,8 @@ export type PlanningConfig = {
   wallSnapMaxGapUm: number;
   /** How far from a wall a unit may be and still be snapped onto it. */
   wallSnapDistanceUm: number;
+  /** Two wall ends at most this far apart meet (the walls close); a larger gap is a finding. */
+  wallClosureToleranceUm: number;
   /** Depth of the band in front of a window where tall units are not allowed. */
   windowBandDepthUm: number;
   /** Narrowest passage staff need to get behind the counter. */
@@ -42,6 +44,7 @@ export const defaultConfig: PlanningConfig = {
   entranceDecompressionShare: 1 / 3,
   wallSnapMaxGapUm: 2,
   wallSnapDistanceUm: toUm(300, 'mm'),
+  wallClosureToleranceUm: toUm(10, 'mm'),
   windowBandDepthUm: toUm(600, 'mm'),
   staffPassageUm: toUm(600, 'mm'),
   aisleToleranceUm: 100,
@@ -57,6 +60,7 @@ export const configSources: Record<keyof PlanningConfig, string> = {
   entranceDecompressionShare: 'Owner decision 2026-11-10: one third of the shop depth when that is less than 3 m.',
   wallSnapMaxGapUm: 'Our own rule: flush means within the geometry contact tolerance (2 um).',
   wallSnapDistanceUm: 'Our own rule for manual editing; to be tuned with the owner.',
+  wallClosureToleranceUm: 'Our own first guess, the closure tolerance of the retired wall table (10 mm); owner to confirm (docs/NOTES.md).',
   windowBandDepthUm: 'Our own rule; no published number found.',
   staffPassageUm: 'Our own rule; no published number found.',
   aisleToleranceUm: 'Our own rule: 0.1 mm, far below the 1 mm accuracy tolerance.',

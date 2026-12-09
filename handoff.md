@@ -16,21 +16,20 @@
 | 1 Gates G1-G9 | done | results table at the end of the plan; question 23 answered (a) |
 | 2 Retail extension | done | `src/retail/`; each layout option now carries Pascal's findings (retail checks + Usage Field) |
 | 3 MCP proof + agent assessment | done in-process | `app/renderer/pascal/retail-mcp.ts`; no transport from outside the app (loopback not approved) |
-| 4 Pascal becomes the app | done | start screen hands every room to Pascal; editor-2d, view-3d, state, project screen, src/capture and the hand-snap rules removed; wall units snap on release in the drop's undo step (`snap-on-drop.ts`, unit tests; no e2e drag in Pascal's 3D window); `src/geometry` + `src/rules` remain only as the layout search's pre-filter |
+| 4 Pascal becomes the app | done | start screen hands every room to Pascal (a scan is reviewed there first: findings, each window added with its sill or left out); editor-2d, view-3d, state, project screen, src/capture and the hand-snap rules removed; wall units snap on release in the drop's undo step (`snap-on-drop.ts`, unit tests; no e2e drag in Pascal's 3D window); `src/geometry` + `src/rules` remain only as the layout search's pre-filter |
 | 5 Outputs | done | Pascal's Export section (Settings tab): floor-plan PDF and GLB saved through the native save dialog, offline (`test/e2e/pascal-exports.spec.ts`; `blob-stream` shim); our bill of materials and quote PDF (Arabic and English). Pascal's own PDF uses Latin fonts only: Arabic text goes through our quote PDF |
 
 ## 3. Next step
 1. Final acceptance on Windows: the packaged installer job of PR 7 green, then the owner tries it on the laptop.
-2. Optional cleanup: i18n strings of the retired screens (walls, draw, plan, fixtures...) are still in en/ar.json,
-   unused; remove them together with `project.openInPascal`.
-3. MCP from outside the app only if the owner says yes (a loopback port is a new surface).
+2. MCP from outside the app only if the owner says yes (a loopback port is a new surface).
 
 ## 4. Waiting for the owner
 - Merging draft PR 7.
 - The upstream report of `planFootprintCorners` (public), the links of "AI Layout Studio" and "Aedifex".
 - Which real products open from the back; product sizes and prices (NOTES questions 1-5).
-- The typed-wall closure and diagonal checks went with the wall table; Pascal's wall tool takes typed lengths
-  and angles but has no closure check. Say if it is missed.
+- Run Diagnostics > Test 3D speed once on the laptop and send a photo (the 30 fps proof, now on Pascal's viewer).
+- The scan review's diagonal check went with the old wall table; walls that do not close (gap over 10 mm) are
+  reported by `retail_walls_open` in Pascal's findings.
 
 ## 5. How to resume
 ```bash

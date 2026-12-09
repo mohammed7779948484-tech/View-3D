@@ -16,6 +16,7 @@ import { fixtureRefOf, projectSnapshots, registerRetailChecks, retailFindings } 
 import type { PascalBridge } from '../../shared/project-api';
 import { sceneFileText, sceneFromProjectText } from './project-scene';
 import { watchDrops } from './snap-on-drop';
+import { SpeedMeter } from './speed-meter';
 import { webGpuReady } from './webgpu-gate';
 import type { GpuLike } from './webgpu-gate';
 
@@ -56,13 +57,17 @@ export function PascalHost() {
   const nodes = useScene((state) => state.nodes) as unknown as Nodes;
   // Read by the e2e tests: walls, fixtures and retail findings of the scene, and the unit Pascal shows.
   const walls = useMemo(() => Object.values(nodes).filter((node) => node.type === 'wall').length, [nodes]);
+  const windows = useMemo(() => Object.values(nodes).filter((node) => node.type === 'window').length, [nodes]);
   const fixtures = useMemo(() => Object.values(nodes).filter((node) => fixtureRefOf(node) !== null).length, [nodes]);
   const findings = useMemo(() => retailFindings(nodes, projectSnapshots(nodes)).length, [nodes]);
   const unit = useViewer((state) => state.unit);
   const textures = useViewer((state) => state.textures);
 
   const [products, setProducts] = useState<Product[]>([]);
+  // Diagnostics' 3D speed test: only the shop and the speed meter, no retail panel and no save.
+  const [speedTest, setSpeedTest] = useState(false);
   useEffect(() => {
+    void bridge()?.loadProject().then((asked) => setSpeedTest(asked.status === 'project' && asked.speedTest === true));
     void hasWebGpu().then((ok) => setGpu(ok ? 'ready' : 'missing'));
     void loadProducts().then(setProducts);
   }, []);
@@ -76,6 +81,7 @@ export function PascalHost() {
     <div
       data-testid="pascal-host"
       data-walls={walls}
+      data-windows={windows}
       data-fixtures={fixtures}
       data-findings={findings}
       data-unit={unit}
@@ -83,12 +89,13 @@ export function PascalHost() {
       className="dark"
       style={{ width: '100vw', height: '100vh', position: 'relative' }}
     >
-      {gpu === 'ready' && (
+      {gpu === 'ready' && speedTest && <SpeedMeter ready={fixtures > 0} />}
+      {gpu === 'ready' && !speedTest && (
         <button data-testid="pascal-save" type="button" onClick={save} style={{ position: 'absolute', zIndex: 50, insetInlineEnd: 12, insetBlockEnd: 12 }}>
           Save
         </button>
       )}
-      {gpu === 'ready' && <RetailPanel products={products} />}
+      {gpu === 'ready' && !speedTest && <RetailPanel products={products} />}
       {gpu === 'ready' && <Editor sidebarTabs={SIDEBAR_TABS} layoutVersion="v2" projectId="view3d-project" projectName="View-3D project" onLoad={loadProject} />}
       {gpu === 'missing' && (
         <p role="alert" style={{ color: '#fafafa', padding: 24 }}>
