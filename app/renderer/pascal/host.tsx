@@ -14,7 +14,6 @@ import type { SceneGraph } from '@pascal-app/editor';
 import { useViewer } from '@pascal-app/viewer';
 import { fixtureRefOf, projectSnapshots, registerRetailChecks, retailFindings } from '../../../src/retail/index';
 import type { PascalBridge } from '../../shared/project-api';
-import lShop from './l-shop.json';
 import { sceneFileText, sceneFromProjectText } from './project-scene';
 import { watchDrops } from './snap-on-drop';
 import { webGpuReady } from './webgpu-gate';
@@ -27,12 +26,11 @@ type Nodes = Parameters<typeof retailFindings>[0];
 const hasWebGpu = (): Promise<boolean> => webGpuReady((navigator as Navigator & { gpu?: GpuLike }).gpu);
 const bridge = (): PascalBridge | undefined => (globalThis as { view3dPascal?: PascalBridge }).view3dPascal;
 
-// The test shop of the Windows trial (decisions/0008): 12.345 x 8.76 m with a 4.105 x 3.215 m corner cut out,
-// six walls, one zone (94.94 m²). A room only: no products. Opened when no project was handed over.
-async function loadProject(): Promise<SceneGraph> {
+// New shop: no project handed over, so Pascal starts its own empty scene (site, building, level; null from onLoad).
+async function loadProject(): Promise<SceneGraph | null> {
   const asked = await bridge()?.loadProject();
   if (asked) await i18n.changeLanguage(asked.language);
-  if (!asked || asked.status === 'none') return lShop as unknown as SceneGraph;
+  if (!asked || asked.status === 'none') return null;
   const built = sceneFromProjectText(asked.text);
   if (!built.ok) throw new Error(built.message);
   return built.scene as unknown as SceneGraph;
@@ -90,7 +88,7 @@ export function PascalHost() {
       {gpu === 'ready' && <Editor layoutVersion="v2" projectId="view3d-project" projectName="View-3D project" onLoad={loadProject} />}
       {gpu === 'missing' && (
         <p role="alert" style={{ color: '#fafafa', padding: 24 }}>
-          Pascal's editor needs WebGPU, which this computer does not offer. Close this window; the 2D plan editor works as usual.
+          Pascal's editor needs WebGPU, which this computer does not offer. Close this window.
         </p>
       )}
     </div>

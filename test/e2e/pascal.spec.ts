@@ -1,17 +1,18 @@
 /** Phase 1 of docs/decisions/0008: Pascal's editor in a second window, offline, WebGPU first. */
 import { expect, test } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { launchApp } from './launch';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { launchApp, openLShopInPascal } from './launch';
 
-type Strings = { start: { pascal: string; typeWalls: string }; pascal: { noWebGpu: string }; walls: { title: string } };
+type Strings = { start: { newShop: string; open: string }; pascal: { noWebGpu: string }; walls: { title: string } };
 const EN = resolve(import.meta.dirname, '../../app/renderer/i18n/en.json');
 
 function english(): Strings {
   if (!existsSync(EN)) throw new Error(`English strings are missing: expected ${EN}`);
   const strings = JSON.parse(readFileSync(EN, 'utf8')) as Partial<Strings>;
-  if (typeof strings.start?.pascal !== 'string') throw new Error('en.json has no start.pascal string (the start-screen button that opens Pascal)');
+  if (typeof strings.start?.newShop !== 'string') throw new Error('en.json has no start.newShop string (the start-screen button that opens an empty shop in Pascal)');
   if (typeof strings.pascal?.noWebGpu !== 'string') throw new Error('en.json has no pascal.noWebGpu string (the message shown without WebGPU)');
   return strings as Strings;
 }
@@ -52,9 +53,7 @@ async function openPascal(main: Page, strings: Strings): Promise<Page> {
     const info = await app!.evaluate(({ app: electronApp }) => electronApp.getGPUInfo('basic'));
     expect(device, `test WebGPU unavailable. GPU feature status: ${JSON.stringify(status)}; GPU info: ${JSON.stringify(info)}`).toMatch(/^ok/);
   }
-  const opened = app!.waitForEvent('window', { timeout: SLOW });
-  await main.getByRole('button', { name: strings.start.pascal, exact: true }).click();
-  return opened;
+  return openLShopInPascal(app!, main, mkdtempSync(join(tmpdir(), 'view3d-e2e-lshop-')));
 }
 
 test('opens Pascal\'s editor with the L-shaped test shop', async () => {
@@ -78,7 +77,7 @@ test('opens Pascal\'s editor with the L-shaped test shop', async () => {
 
   // The main window stays open on its start screen.
   expect(app.windows().length).toBe(2);
-  await expect(launched.page.getByRole('button', { name: strings.start.pascal, exact: true })).toBeVisible();
+  await expect(launched.page.getByRole('button', { name: strings.start.newShop, exact: true })).toBeVisible();
 });
 
 test('the Pascal window is locked down', async () => {
@@ -175,9 +174,7 @@ test('no error in the Pascal page or its workers', async () => {
     (globalThis as { __gone?: string[] }).__gone = gone;
     electronApp.on('child-process-gone', (_event, details) => gone.push(`${details.type}: ${details.reason} (${details.exitCode})`));
   });
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: strings.start.pascal, exact: true }).click();
-  const pascal = await opened;
+  const pascal = await openLShopInPascal(app, launched.page, mkdtempSync(join(tmpdir(), 'view3d-e2e-lshop-')));
   const pageErrors: string[] = [];
   pascal.on('pageerror', (e) => pageErrors.push(e.message));
   // Pascal's own renderer messages ("[viewer] WebGPU device ready", a fallback...), shown when the test fails.

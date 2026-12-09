@@ -4,7 +4,7 @@ import type { ElectronApplication, Locator, Page } from '@playwright/test';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launchApp } from './launch';
+import { launchApp, openFileInPascal, openLShopInPascal } from './launch';
 
 const FIXTURE = resolve(import.meta.dirname, '../fixtures/m1-document.json');
 const I18N = resolve(import.meta.dirname, '../../app/renderer/i18n');
@@ -33,15 +33,7 @@ test.afterEach(async () => {
 async function openProjectInPascal(a: ElectronApplication, main: Page, lang: 'en' | 'ar'): Promise<Page> {
   const file = join(dir, 'shop.json');
   copyFileSync(FIXTURE, file);
-  await a.evaluate(({ dialog }, p) => {
-    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog;
-  }, file);
-  await main.getByRole('button', { name: lang === 'ar' ? str('ar', 'start.open') : 'Open a project' }).click();
-  const button = main.getByRole('button', { name: str(lang, 'project.openInPascal'), exact: true });
-  await expect(button).toBeVisible({ timeout: 10_000 });
-  const opened = a.waitForEvent('window', { timeout: SLOW });
-  await button.click();
-  return opened;
+  return openFileInPascal(a, main, file, str(lang, 'start.open'));
 }
 
 const panel = (p: Page): Locator => p.locator('[data-testid="retail-panel"]');
@@ -128,9 +120,7 @@ test('layout in a room without an entrance says why, and offers no option', asyn
   test.setTimeout(240_000);
   const launched = await launchApp({ webgpu: true });
   app = launched.app;
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
-  const pascal = await opened;
+  const pascal = await openLShopInPascal(app, launched.page, dir);
   await expect(host(pascal)).toHaveAttribute('data-fixtures', '0', { timeout: SLOW });
   const layout = pascal.locator('[data-testid="retail-layout"]');
   await layout.locator('input[type=number][data-product="nhf-g"][data-variant="default"]').fill('1');
@@ -146,9 +136,7 @@ test('a product whose size is unknown has a disabled Place button', async () => 
   test.setTimeout(240_000);
   const launched = await launchApp({ webgpu: true });
   app = launched.app;
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
-  const pascal = await opened;
+  const pascal = await openLShopInPascal(app, launched.page, dir);
   await expect(host(pascal)).toHaveAttribute('data-walls', '6', { timeout: SLOW });
 
   const label = str('en', 'retail.place');
@@ -180,9 +168,7 @@ test('doors: a room without a door says so', async () => {
   test.setTimeout(240_000);
   const launched = await launchApp({ webgpu: true });
   app = launched.app;
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
-  const pascal = await opened;
+  const pascal = await openLShopInPascal(app, launched.page, dir);
   await expect(host(pascal)).toHaveAttribute('data-walls', '6', { timeout: SLOW });
   await expect(doors(pascal)).toContainText(str('en', 'retail.noDoors'), { timeout: SLOW });
   await expect(doors(pascal).locator('li')).toHaveCount(0);

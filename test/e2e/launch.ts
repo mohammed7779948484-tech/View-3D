@@ -1,6 +1,7 @@
 import { _electron as electron } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 // Containers run as root, and Chromium refuses to start as root without --no-sandbox.
 const rootArgs = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
@@ -34,4 +35,28 @@ export async function launchApp(options: { userDataDir?: string; webgl?: boolean
   const page = await app.firstWindow();
   await page.waitForLoadState('domcontentloaded');
   return { app, page };
+}
+
+/**
+ * The start screen hands every room to Pascal (owner, 2026-12-09): "Open a project" with `path` opens Pascal's
+ * window directly. Returns that window. `openLabel` is the start screen's open button in the page's language.
+ */
+export async function openFileInPascal(app: ElectronApplication, main: Page, path: string, openLabel = 'Open a project'): Promise<Page> {
+  await app.evaluate(({ dialog }, p) => {
+    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog;
+  }, path);
+  const opened = app.waitForEvent('window', { timeout: 60_000 });
+  await main.getByRole('button', { name: openLabel, exact: true }).click();
+  return opened;
+}
+
+/**
+ * The L-shaped test shop of the Windows trial (app/renderer/pascal/l-shop.json: six walls, one zone, no door, no
+ * product), written as a saved scene file into `dir` and opened in Pascal through the start screen.
+ */
+export function openLShopInPascal(app: ElectronApplication, main: Page, dir: string): Promise<Page> {
+  const scene = JSON.parse(readFileSync(resolve(REPO_ROOT, 'app/renderer/pascal/l-shop.json'), 'utf8')) as unknown;
+  const file = join(dir, 'l-shop.view3d.json');
+  writeFileSync(file, `${JSON.stringify({ format: 'view3d-scene', version: 1, scene }, null, 2)}\n`);
+  return openFileInPascal(app, main, file);
 }

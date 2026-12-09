@@ -6,8 +6,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FLAG_CLEARANCES, ownerProduct } from '../../../src/catalog/index';
 import { fromUm, parseLength } from '../../../src/core/index';
-import type { DisplayUnit, Entered, Product } from '../../../src/core/index';
-import { typedUnit } from '../editor-2d/length-field';
+import type { DisplayUnit, Entered, LengthUnit, Product } from '../../../src/core/index';
+
+/** The unit a typed length is read in: feet-and-inches reads plain numbers as feet. */
+const typedUnit = (unit: DisplayUnit): LengthUnit => (unit === 'ft-in' ? 'ft' : unit);
 import { lengthInputText } from '../i18n/messages';
 
 const CATEGORIES: Product['category'][] = ['showcase', 'counter', 'gondola', 'tower', 'slatwall', 'accessory'];

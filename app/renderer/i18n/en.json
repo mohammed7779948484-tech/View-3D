@@ -3,14 +3,12 @@
     "title": "View-3D"
   },
   "start": {
+    "newShop": "New shop",
     "noProject": "No project is open.",
     "open": "Open a project",
-    "typeWalls": "Type the walls",
-    "draw": "Draw the shop",
     "importScan": "Import a shop scan",
     "diagnostics": "Diagnostics",
-    "catalog": "Catalog",
-    "pascal": "Pascal editor (preview)"
+    "catalog": "Catalog"
   },
   "open": {
     "notJson": "This file is not a View-3D project: it is not valid JSON (line {{line}}).",

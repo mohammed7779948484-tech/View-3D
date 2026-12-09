@@ -3,14 +3,12 @@
     "title": "View-3D"
   },
   "start": {
+    "newShop": "متجر جديد",
     "noProject": "لا يوجد مشروع مفتوح.",
     "open": "فتح مشروع",
-    "typeWalls": "إدخال الجدران",
-    "draw": "رسم المحل",
     "importScan": "استيراد مسح للمحل",
     "diagnostics": "التشخيص",
-    "catalog": "الكتالوج",
-    "pascal": "محرر Pascal (تجريبي)"
+    "catalog": "الكتالوج"
   },
   "open": {
     "notJson": "هذا الملف ليس مشروع View-3D: ليس ملف JSON صالحًا (السطر {{line}}).",

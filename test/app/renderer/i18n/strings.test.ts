@@ -85,9 +85,9 @@ describe('every key the renderer uses exists in en.json', () => {
     }
   });
 
-  it('has the button that opens the project in Pascal, in both languages (plan step 4)', () => {
-    expect(typeof en.get('project.openInPascal')).toBe('string');
-    expect(typeof flatten(load('ar.json')).get('project.openInPascal')).toBe('string');
+  it('has the start-screen button that opens a new shop in Pascal, in both languages (plan step 4)', () => {
+    expect(typeof en.get('start.newShop')).toBe('string');
+    expect(typeof flatten(load('ar.json')).get('start.newShop')).toBe('string');
   });
 
   it('has the retail panel strings of the Pascal window, in both languages (plan step 4)', () => {

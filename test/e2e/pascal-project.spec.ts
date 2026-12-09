@@ -4,7 +4,7 @@ import type { ElectronApplication, Page } from '@playwright/test';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launchApp } from './launch';
+import { launchApp, openFileInPascal } from './launch';
 
 const FIXTURE = resolve(import.meta.dirname, '../fixtures/m1-document.json');
 const EN = resolve(import.meta.dirname, '../../app/renderer/i18n/en.json');
@@ -23,11 +23,6 @@ const PRODUCTS = ['test-counter-long', 'test-gondola-double', 'test-showcase', '
 type Node = { id: string; type: string; position?: number[]; metadata?: { retail?: unknown } };
 type SavedScene = { format: string; version: number; scene: { nodes: Record<string, Node>; rootNodeIds: string[] } };
 
-const openInPascalLabel = (): string => {
-  const strings = JSON.parse(readFileSync(EN, 'utf8')) as { project?: { openInPascal?: unknown } };
-  if (typeof strings.project?.openInPascal !== 'string') throw new Error('en.json has no project.openInPascal string');
-  return strings.project.openInPascal;
-};
 
 let app: ElectronApplication | undefined;
 let dir = '';
@@ -40,30 +35,13 @@ test.afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const stubOpen = (a: ElectronApplication, path: string): Promise<void> =>
-  a.evaluate(({ dialog }, p) => {
-    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog;
-  }, path);
 const stubSave = (a: ElectronApplication, path: string): Promise<void> =>
   a.evaluate(({ dialog }, p) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath: p })) as typeof dialog.showSaveDialog;
   }, path);
 
-/** Opens the project file in the main window and presses "Open in Pascal"; returns the Pascal window. */
-async function openInPascal(a: ElectronApplication, main: Page, path: string): Promise<Page> {
-  await stubOpen(a, path);
-  await main.getByRole('button', { name: 'Open a project' }).click();
-  const button = main.getByRole('button', { name: openInPascalLabel(), exact: true });
-  await expect(button).toBeVisible({ timeout: 10_000 });
-  const opened = a.waitForEvent('window', { timeout: SLOW });
-  await button.click();
-  return opened;
-}
-
-test('the Arabic string for the button exists', () => {
-  const ar = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../app/renderer/i18n/ar.json'), 'utf8')) as { project?: { openInPascal?: unknown } };
-  expect(typeof ar.project?.openInPascal).toBe('string');
-});
+/** Opens the project file through the start screen: it goes straight to Pascal's window, returned here. */
+const openInPascal = (a: ElectronApplication, main: Page, path: string): Promise<Page> => openFileInPascal(a, main, path);
 
 test('"Open in Pascal" opens the owner\'s project: walls, fixtures, findings', async () => {
   test.setTimeout(150_000);

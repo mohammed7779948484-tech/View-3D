@@ -267,66 +267,6 @@ export function backIsCovered(f: PlacedFixture, all: readonly PlacedFixture[], c
   return true;
 }
 
-export type WallSnap = { center: Point; rotationUdeg: number; wallIndex: number };
-
-/** The pose of `rect` flush against wall `wall`, slid along so it stays on the wall, or null if the wall is too short. */
-export function poseOnWall(wall: WallSegment, widthUm: number, depthUm: number, alongUm: number): WallSnap | null {
-  if (wall.lengthUm < widthUm) return null;
-  const t = Math.min(Math.max(alongUm, widthUm / 2), wall.lengthUm - widthUm / 2);
-  return {
-    center: {
-      x: round(wall.start.x + wall.direction.x * t + (wall.inwardNormal.x * depthUm) / 2),
-      y: round(wall.start.y + wall.direction.y * t + (wall.inwardNormal.y * depthUm) / 2),
-    },
-    rotationUdeg: wall.angleUdeg,
-    wallIndex: wall.index,
-  };
-}
-
-/**
- * Where along `wall` a back `widthUm` wide may stand nearest to `alongUm`: on the wall, and never
- * across a door (the wall-unit rule refuses that). Null when the wall has no such spot.
- */
-function freeSpotAlong(room: Room, wall: WallSegment, widthUm: number, alongUm: number, config: PlanningConfig): number | null {
-  const lo = widthUm / 2;
-  const hi = wall.lengthUm - widthUm / 2;
-  if (hi < lo) return null;
-  const doors = room.openings.filter((o) => o.kind === 'door' && o.wallIndex === wall.index);
-  const free = (t: number): boolean =>
-    t >= lo && t <= hi && doors.every((o) => Math.min(t + lo, o.offsetUm + o.widthUm) - Math.max(t - lo, o.offsetUm) <= config.wallSnapMaxGapUm);
-  const wanted = Math.min(Math.max(alongUm, lo), hi);
-  const spots = [wanted, ...doors.flatMap((o) => [o.offsetUm - lo, o.offsetUm + o.widthUm + lo])].filter(free);
-  if (spots.length === 0) return null;
-  return spots.reduce((best, t) => (Math.abs(t - wanted) < Math.abs(best - wanted) || (Math.abs(t - wanted) === Math.abs(best - wanted) && t < best) ? t : best));
-}
-
-/**
- * The nearest pose with the rectangle's back flush against a wall and its front facing the room,
- * when its centre is within the snap distance of where it would stand and it overlaps the wall
- * along its length; otherwise null.
- */
-export function snapToWall(room: Room, rect: OrientedRect, config: PlanningConfig): WallSnap | null {
-  let best: WallSnap | null = null;
-  let bestGap = Infinity;
-  for (const wall of wallSegments(room.outline)) {
-    const dx = rect.center.x - wall.start.x;
-    const dy = rect.center.y - wall.start.y;
-    const fromWall = dx * wall.inwardNormal.x + dy * wall.inwardNormal.y;
-    const gap = Math.abs(fromWall - rect.depthUm / 2);
-    if (gap > config.wallSnapDistanceUm || gap >= bestGap) continue;
-    // Only a wall the unit overlaps along its length: in an L-shaped room the line of an inner
-    // wall runs on across the open floor, and a unit there must not jump onto that wall.
-    const alongUm = dx * wall.direction.x + dy * wall.direction.y;
-    if (alongUm + rect.widthUm / 2 <= 0 || alongUm - rect.widthUm / 2 >= wall.lengthUm) continue;
-    const along = freeSpotAlong(room, wall, rect.widthUm, alongUm, config);
-    const pose = along === null ? null : poseOnWall(wall, rect.widthUm, rect.depthUm, along);
-    if (pose === null) continue;
-    best = pose;
-    bestGap = gap;
-  }
-  return best;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Walking rules
 

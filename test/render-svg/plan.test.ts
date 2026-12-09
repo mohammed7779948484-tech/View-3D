@@ -5,7 +5,6 @@ import { seedProducts } from '../../src/catalog/index';
 import { wallSegments } from '../../src/geometry/index';
 import { renderPlanSvg } from '../../src/render-svg/index';
 import { svgToPng } from '../../src/render-svg/png';
-import { snapToWall, defaultConfig } from '../../src/rules/index';
 import { angledWall, fixtureRooms, lShapeWithColumn } from '../fixtures/rooms';
 import { testGondolaDouble, testProducts, testShowcase, testTower, testWallShelf } from '../fixtures/products';
 import { makeDoc, mm, place, pt } from '../rules/helpers';
@@ -25,9 +24,10 @@ function readPlacements(svg: string): Map<string, { points: { x: number; y: numb
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function angledDoc(): DesignDocument {
-  const wall = wallSegments(angledWall.outline)[2]!;
-  const snap = snapToWall(angledWall, { center: pt(6700, 3800), widthUm: mm(1200), depthUm: mm(400), rotationUdeg: wall.angleUdeg }, defaultConfig)!;
-  const onAngle: Placement = { ...place('angled', testWallShelf, 0, 0), center: snap.center, rotationUdeg: snap.rotationUdeg };
+  // Flush on wall 2 of angledWall ((8000, 2000) -> (6000, 6000), inward normal (-0.894, -0.447)): the centre is half the
+  // 400 mm depth from the wall line: (6841.115 - 8000) * -0.8944 + (3870.557 - 2000) * -0.4472 = 200.0 mm; turned
+  // like the wall (116.565051 degrees) so its back is on the wall. Same pose the retired snapToWall gave.
+  const onAngle: Placement = { ...place('angled', testWallShelf, 0, 0), center: { x: 6_841_115, y: 3_870_557 }, rotationUdeg: 116_565_051 };
   return makeDoc(angledWall, testProducts, [
     onAngle,
     place('g0', testGondolaDouble, 3000, 3500),

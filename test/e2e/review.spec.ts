@@ -26,47 +26,18 @@ async function typeWalls(page: Page, lengths: string[], angles: string[], ceilin
 const RECT_LENGTHS = ['400', '300', '400', '300'];
 const RECT_ANGLES = ['90', '90', '90', '90'];
 
-// G1
-for (const corner of ['0', '7']) {
-  test(`a typed corner ${corner} does not crash the wall table`, async () => {
-    const page = await h.launch();
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(String(e)));
-    await typeWalls(page, RECT_LENGTHS, RECT_ANGLES);
-    await page.getByRole('textbox', { name: 'Diagonal from corner' }).fill(corner);
-    await page.getByRole('textbox', { name: 'Diagonal to corner' }).fill('3');
-    await page.getByRole('textbox', { name: 'Diagonal length' }).fill('500');
-    await page.waitForTimeout(300); // a crash unmounts the table; give it time to happen
-    await expect(page.getByRole('heading', { name: 'Type the walls' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create the shop' })).toBeEnabled();
-    expect(errors).toEqual([]);
-  });
-}
-
 // G2
 test('no application menu: no reload, quit or dev tools shortcuts', async () => {
   const page = await h.launch();
   const menu = await h.app!.evaluate(({ Menu }) => Menu.getApplicationMenu());
   expect(menu).toBeNull();
 
-  await h.openRoom({ outline: [um(0, 0), um(4000, 0), um(4000, 3000), um(0, 3000)], ceilingHeightUm: 3_000_000, columns: [], openings: [] });
-  const name = page.getByRole('textbox', { name: 'Project name' });
-  await name.fill('Kept');
-  await name.press('Enter');
+  // The start screen keeps no project (plan step 4): stand on another screen instead; a reload would return to the start.
+  await page.getByRole('button', { name: 'Diagnostics', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Diagnostics' })).toBeVisible(FIRST);
   await page.keyboard.press('Control+R');
-  await page.waitForTimeout(1000); // a reload would take the project away within this time
-  await expect(page.getByRole('textbox', { name: 'Project name' })).toHaveValue('Kept');
-});
-
-// G4
-test('the wall table says when the last wall was redrawn to close', async () => {
-  const page = await h.launch();
-  await typeWalls(page, ['400', '300', '400', '300.9'], RECT_ANGLES);
-  const status = page.getByRole('status');
-  await expect(status).toContainText('The walls close');
-  await expect(status).toContainText('0.9 cm');
-  await page.getByRole('textbox', { name: 'Wall 4 length', exact: true }).fill('300');
-  await expect(status).toHaveText('The walls close.');
+  await page.waitForTimeout(1000); // a reload would take the Diagnostics screen away within this time
+  await expect(page.getByRole('heading', { name: 'Diagnostics' })).toBeVisible();
 });
 
 // G6
@@ -100,46 +71,3 @@ test('file errors are translated', async () => {
 
 // G11
 const TRIANGLE = [um(0, 0), um(4000, 0), um(0, 3000)];
-
-test('a refused outline edit explains itself and the field goes back', async () => {
-  const page = await h.launch();
-  await h.openRoom({ outline: TRIANGLE, ceilingHeightUm: 3_000_000, columns: [], openings: [] });
-  await expect(page.locator('[aria-label="Corner 3"]')).toBeVisible(FIRST);
-  // Corner 3 at (5000, -1000) makes the walk (0,0) (4000,0) (5000,-1000) clockwise, which the document refuses.
-  await dragWorld(page, { x: 0, y: 3000 }, { x: 5000, y: -1000 }, 8);
-  await expect(page.getByRole('alert')).toContainText('inside out', FIRST);
-  const saved = await h.saveAs();
-  expect(saved.room.outline).toEqual(TRIANGLE);
-});
-
-// G16
-test('the walls of an open room can be edited with lengths and angles', async () => {
-  const page = await h.launch();
-  const window2 = { id: 'window-1', kind: 'window' as const, wallIndex: 1, offsetUm: 500_000, widthUm: 1_000_000, heightUm: 1_200_000, sillHeightUm: 900_000 };
-  const rect = [um(0, 0), um(4000, 0), um(4000, 3000), um(0, 3000)];
-  await h.openRoom({ outline: rect, ceilingHeightUm: 3_000_000, columns: [], openings: [window2] });
-  await page.getByRole('button', { name: 'Edit the walls' }).click(FIRST);
-
-  const field = (name: string) => page.getByRole('textbox', { name, exact: true });
-  await expect(field('Wall 4 length')).toBeVisible(FIRST);
-  await expect(field('Wall 5 length')).toHaveCount(0);
-  const lengths = [/^400( cm)?$/, /^300( cm)?$/, /^400( cm)?$/, /^300( cm)?$/];
-  for (let i = 0; i < 4; i++) {
-    await expect(field(`Wall ${i + 1} length`)).toHaveValue(lengths[i]!);
-    await expect(field(`Wall ${i + 1} end angle`)).toHaveValue(/^90°?$/);
-  }
-  await expect(field('Ceiling height')).toHaveValue(/^300( cm)?$/);
-
-  await field('Wall 1 length').fill('500');
-  await field('Wall 3 length').fill('500');
-  await page.getByRole('button', { name: 'Update the shop' }).click();
-  await expect(page.getByRole('textbox', { name: 'Project name' })).toBeVisible(FIRST);
-
-  const updated = await h.saveAs();
-  expect(updated.room.outline).toEqual([um(0, 0), um(5000, 0), um(5000, 3000), um(0, 3000)]);
-  expect(updated.room.openings).toEqual([window2]);
-
-  await page.getByRole('button', { name: 'Undo', exact: true }).click();
-  const undone = await h.saveAs();
-  expect(undone.room.outline).toEqual(rect);
-});
