@@ -42,7 +42,7 @@ const stubOpen = (a: ElectronApplication, path: string): Promise<void> =>
   }, path);
 const host = (p: Page): Locator => p.locator('[data-testid="pascal-host"]');
 
-/** The start screen must be all the main window ever shows: no project screen, no 2D plan, no review screen. */
+/** The start screen must be all the main window ever shows once a room is open in Pascal: no project screen, no 2D plan, no review screen. */
 async function expectStartScreenOnly(main: Page): Promise<void> {
   await expect(main.getByRole('button', { name: str('en', 'start.open'), exact: true })).toBeVisible();
   await expect(main.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
@@ -126,16 +126,26 @@ test('a file that is not a project shows the translated alert and the start scre
   await expectStartScreenOnly(launched.page);
 });
 
-test('Import a shop scan opens Pascal with the scanned room, with no review screen', async () => {
+test('Import a shop scan shows the review on the start screen first; "Use this shop" then opens Pascal with the scanned room', async () => {
   test.setTimeout(150_000);
   const launched = await launchApp({ webgpu: true });
   app = launched.app;
   await stubOpen(app, SCAN);
-  const opened = app.waitForEvent('window', { timeout: SLOW });
   await launched.page.getByRole('button', { name: str('en', 'start.importScan'), exact: true }).click();
+  // The review step: "Check the scan" with the findings and the one pending window; Pascal has not opened.
+  await expect(launched.page.getByRole('heading', { name: str('en', 'scan.title') })).toBeVisible({ timeout: 5_000 });
+  await expect(launched.page.getByRole('list', { name: str('en', 'scan.findingsLabel') }).getByRole('listitem')).toHaveCount(5);
+  await expect(launched.page.getByRole('group', { name: 'Window 1' })).toBeVisible();
+  expect(app.windows().length).toBe(1);
+  // The sample's one window has no sill height: leave it out, then use the room.
+  await launched.page.getByRole('button', { name: str('en', 'scan.leaveOut'), exact: true }).click();
+  const opened = app.waitForEvent('window', { timeout: SLOW });
+  await launched.page.getByRole('button', { name: str('en', 'scan.use'), exact: true }).click();
   const pascal = await opened;
-  // The RoomTrace sample has 7 corners (see CORNERS in scan-import.spec.ts), so 7 walls.
+  // The RoomTrace sample has 7 corners (see CORNERS in the old scan-import spec), so 7 walls, and no window (left out).
   await expect(host(pascal)).toHaveAttribute('data-walls', '7', { timeout: SLOW });
+  await expect(host(pascal)).toHaveAttribute('data-windows', '0');
+  // Back on the start screen once Pascal has the room: the review is gone.
   await expectStartScreenOnly(launched.page);
 });
 
