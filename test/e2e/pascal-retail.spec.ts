@@ -206,6 +206,9 @@ test('layout options show their score and what could not be placed', async () =>
   await expect(option1).toContainText(str('en', 'retail.score').split('{{')[0]!.trim());
   await expect(option1).toContainText(/\d/);
   await expect(option1).not.toContainText('Gondola 4 feet');
+  // Pascal's verdict on the option (Usage Field and retail checks, owner question 23): a count, shown in words.
+  await expect(option1).toHaveAttribute('data-findings', /^\d+$/);
+  await expect(option1).toContainText(str('en', 'retail.optionFindings').split('{{')[0]!.trim());
 
   // Far too many for the room: something is left out and named.
   await input.fill('40');
