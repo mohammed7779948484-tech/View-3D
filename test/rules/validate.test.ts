@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Placement, Room } from '../../src/core/index';
 import { wallSegments } from '../../src/geometry/index';
-import { defaultConfig, footprint, snapToWall, validateLayout } from '../../src/rules/index';
+import { defaultConfig, footprint, validateLayout } from '../../src/rules/index';
 import { angledWall, lShapeWithColumn, protectedDoorway } from '../fixtures/rooms';
 import {
   testBin,
@@ -160,13 +160,10 @@ describe('wall-unit-not-on-wall', () => {
   });
 
   it('accepts a wall unit flush on the angled wall, and rejects it a quarter turn off', () => {
-    const wall = wallSegments(angledWall.outline)[2]!;
-    const flush = snapToWall(
-      angledWall,
-      { center: pt(6700, 3800), widthUm: mm(1200), depthUm: mm(400), rotationUdeg: wall.angleUdeg },
-      defaultConfig,
-    );
-    expect(flush).not.toBeNull();
+    // Flush on wall 2 of angledWall ((8000, 2000) -> (6000, 6000), inward normal (-0.894, -0.447)): the centre is half the
+    // 400 mm depth from the wall line: (6841.115 - 8000) * -0.8944 + (3870.557 - 2000) * -0.4472 = 200.0 mm; turned
+    // like the wall (116.565051 degrees) so its back is on the wall. Same pose the retired snapToWall gave.
+    const flush = { center: { x: 6_841_115, y: 3_870_557 }, rotationUdeg: 116_565_051 };
     const good: Placement = { ...place('shelf', testWallShelf, 0, 0), center: flush!.center, rotationUdeg: flush!.rotationUdeg };
     const result = rules(angledWall, [good]);
     expect(result).not.toContain('wall-unit-not-on-wall');
@@ -179,32 +176,6 @@ describe('wall-unit-not-on-wall', () => {
   it('rejects a wall unit standing across a door', () => {
     // Entrance of the 6 m room is at x 2500..3500 on the bottom wall.
     expect(rules(rectRoom(6000, 6000), [place('shelf', testWallShelf, 3000, 200)])).toContain('wall-unit-not-on-wall');
-  });
-});
-
-describe('snapToWall', () => {
-  it('snaps a unit near a straight wall flush onto it, facing the room', () => {
-    const snapped = snapToWall(
-      rectRoom(6000, 6000),
-      { center: pt(1500, 5700), widthUm: mm(1200), depthUm: mm(400), rotationUdeg: 0 },
-      defaultConfig,
-    );
-    expect(snapped).toEqual({ center: pt(1500, 5800), rotationUdeg: 180_000_000, wallIndex: 2 });
-  });
-
-  it('returns null when no wall is within the snap distance', () => {
-    expect(
-      snapToWall(rectRoom(6000, 6000), { center: pt(3000, 3000), widthUm: mm(1200), depthUm: mm(400), rotationUdeg: 0 }, defaultConfig),
-    ).toBeNull();
-  });
-
-  it('keeps the unit on the wall: slides it along when it hangs past the corner', () => {
-    const snapped = snapToWall(
-      rectRoom(6000, 6000),
-      { center: pt(300, 5750), widthUm: mm(1200), depthUm: mm(400), rotationUdeg: 180_000_000 },
-      defaultConfig,
-    );
-    expect(snapped!.center).toEqual(pt(600, 5800));
   });
 });
 

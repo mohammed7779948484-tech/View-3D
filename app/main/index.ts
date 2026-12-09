@@ -49,6 +49,8 @@ let pascalWindow: BrowserWindow | null = null;
 let pascalProject: string | null = null;
 /** The main window's language when it opened Pascal: our panels there speak it. */
 let pascalLanguage: 'en' | 'ar' = 'en';
+/** Diagnostics' 3D speed test: Pascal's window only draws the handed-over shop and measures its frames. */
+let pascalSpeedTest = false;
 
 /** The project file open in the window, once it was opened or saved. */
 let currentPath: string | null = null;
@@ -175,9 +177,10 @@ ipcMain.handle('catalog:save', (event, text: unknown) => {
   if (!fromOurPage(event) || typeof text !== 'string' || text.length > MAX_PROJECT_TEXT) throw new Error('catalog:save: refused');
   return saveCatalogFile(app.getPath('userData'), text);
 });
-ipcMain.on('pascal:open', (event, text: unknown, language: unknown) => {
+ipcMain.on('pascal:open', (event, text: unknown, language: unknown, mode: unknown) => {
   if (!fromOurPage(event)) return;
   pascalLanguage = language === 'ar' ? 'ar' : 'en';
+  pascalSpeedTest = mode === 'speed-test';
   pascalProject = typeof text === 'string' && text.length <= MAX_PROJECT_TEXT ? text : null;
   openPascalWindow();
 });
@@ -185,7 +188,7 @@ ipcMain.on('pascal:open', (event, text: unknown, language: unknown) => {
 const fromPascal = (event: IpcMainInvokeEvent): boolean => pascalWindow !== null && !pascalWindow.isDestroyed() && event.sender === pascalWindow.webContents;
 ipcMain.handle('pascal:project', (event) => {
   if (!fromPascal(event) || pascalProject === null) return { status: 'none', language: pascalLanguage };
-  return { status: 'project', text: pascalProject, language: pascalLanguage };
+  return { status: 'project', text: pascalProject, language: pascalLanguage, ...(pascalSpeedTest ? { speedTest: true } : {}) };
 });
 /**
  * The quote sheet as a PDF (plan step 5): the page's HTML is printed by Chromium (so Arabic is shaped) in a
@@ -230,6 +233,15 @@ void app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   // One listener only (Electron keeps the last): remote requests and files outside the page's folder are refused.
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => callback({ cancel: !allowedRequest(details.url) }));
+  // Pascal's exports (floor-plan PDF, model files, screenshots) are browser downloads of blob URLs: each one asks
+  // where to save with the native dialog; cancelling it cancels the download. Nothing is saved without asking.
+  session.defaultSession.on('will-download', (_event, item, contents) => {
+    const owner = BrowserWindow.fromWebContents(contents);
+    const options = { defaultPath: item.getFilename() };
+    const path = owner === null ? dialog.showSaveDialogSync(options) : dialog.showSaveDialogSync(owner, options);
+    if (!path) return item.cancel();
+    item.setSavePath(path);
+  });
   // view3d://app/<path> serves only files inside the page's folder; anything else is "not found".
   protocol.handle(PASCAL_SCHEME, async (request) => {
     const file = pascalFilePath(request.url, RENDERER_DIR);

@@ -108,6 +108,31 @@ function findingsFor(nodes: Nodes, changes: SceneChanges, id: string, config: Pl
   return retailFindings(after, projectSnapshots(after), config).filter((f) => f.nodeIds.includes(id));
 }
 
+/** Two poses closer than this (metres or radians) are the same: float noise never re-snaps a flush unit. */
+const SAME_POSE = 1e-9;
+
+/**
+ * Where a wall unit dropped by hand in Pascal's editor belongs: flush on the nearest wall face within
+ * reach, turned to face away from it (the same pose `move_fixture` gives). Null when the node is not a
+ * fixture, not a wall unit, has no wall in reach, or is already there.
+ */
+export function snapOnDrop(
+  nodes: Nodes,
+  id: string,
+  config: PlanningConfig = defaultConfig,
+): { position: [number, number, number]; rotation: [number, number, number] } | null {
+  const node = nodes[id];
+  if (!node || node.type !== 'item' || fixtureRefOf(node) === null) return null;
+  const item = node as ItemNode;
+  if (productOf(nodes, item)?.placement !== 'wall') return null;
+  const snap = wallSnap(nodes, item.position[0], item.position[2], item.asset.dimensions[2], config);
+  if (!snap) return null;
+  const turn = Math.abs(Math.atan2(Math.sin(snap.theta - item.rotation[1]), Math.cos(snap.theta - item.rotation[1])));
+  const same = Math.abs(snap.x - item.position[0]) < SAME_POSE && Math.abs(snap.z - item.position[2]) < SAME_POSE && turn < SAME_POSE;
+  if (same && item.rotation[0] === 0 && item.rotation[2] === 0) return null;
+  return { position: [snap.x, item.position[1], snap.z], rotation: [0, snap.theta, 0] };
+}
+
 export type RetailOperations = {
   place_fixture: AgentOperation<{ productId: string; variantId: string; x: number; z: number; rotationDeg?: number; levelId?: string }>;
   move_fixture: AgentOperation<{ id: string; x: number; z: number }>;

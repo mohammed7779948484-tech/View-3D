@@ -4,7 +4,7 @@ import type { ElectronApplication, Locator, Page } from '@playwright/test';
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launchApp } from './launch';
+import { launchApp, openFileInPascal } from './launch';
 
 const FIXTURE = resolve(import.meta.dirname, '../fixtures/m1-document.json');
 const I18N = resolve(import.meta.dirname, '../../app/renderer/i18n');
@@ -45,15 +45,7 @@ test.afterEach(async () => {
 async function openProjectInPascal(a: ElectronApplication, main: Page, lang: 'en' | 'ar'): Promise<Page> {
   const file = join(dir, 'shop.json');
   copyFileSync(FIXTURE, file);
-  await a.evaluate(({ dialog }, p) => {
-    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog;
-  }, file);
-  await main.getByRole('button', { name: lang === 'ar' ? str('ar', 'start.open') : 'Open a project' }).click();
-  const button = main.getByRole('button', { name: str(lang, 'project.openInPascal'), exact: true });
-  await expect(button).toBeVisible({ timeout: 10_000 });
-  const opened = a.waitForEvent('window', { timeout: SLOW });
-  await button.click();
-  return opened;
+  return openFileInPascal(a, main, file, str(lang, 'start.open'));
 }
 
 const quote = (p: Page): Locator => p.locator('[data-testid="retail-quote"]');

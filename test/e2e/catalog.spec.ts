@@ -42,8 +42,8 @@ const seed = (id: string): Product => {
 const hasUnknownSize = (p: Product): boolean =>
   p.variants.some((v) => v.widthUm === null || v.depthUm === null || v.heightUm === null);
 
-async function openCatalog(): Promise<Page> {
-  const launched = await launchApp({ userDataDir: dir });
+async function openCatalog(webgpu = false): Promise<Page> {
+  const launched = await launchApp({ userDataDir: dir, webgpu });
   app = launched.app;
   const page = launched.page;
   await page.getByRole('button', { name: 'Catalog' }).click(FIRST);
@@ -263,8 +263,9 @@ test('a corrupt catalog.json shows an alert, disables adding, and is never rewri
   expect(readFileSync(catalogPath()).equals(Buffer.from('{oops'))).toBe(true);
 });
 
-test('a product added on the catalog screen is offered for a room created afterwards, without a restart', async () => {
-  const page = await openCatalog();
+test("a product added on the catalog screen is offered in Pascal's retail panel of a New shop opened afterwards, without a restart", async () => {
+  test.setTimeout(150_000);
+  const page = await openCatalog(true);
   await addProductThroughForm(page, {
     name: 'Owner counter',
     category: 'counter',
@@ -277,17 +278,21 @@ test('a product added on the catalog screen is offered for a room created afterw
   await expect(row(page, 'owner-1')).toBeVisible(FIRST);
   await page.getByRole('button', { name: 'Back' }).click();
 
-  // Create a 500 x 400 cm room by typing four walls.
-  await page.getByRole('button', { name: 'Type the walls' }).click(FIRST);
-  await page.getByRole('textbox', { name: 'Ceiling height' }).fill('300');
-  const lengths = ['500', '400', '500', '400'];
-  for (const [i, length] of lengths.entries()) {
-    await page.getByRole('textbox', { name: `Wall ${i + 1} length`, exact: true }).fill(length);
-    await page.getByRole('textbox', { name: `Wall ${i + 1} end angle`, exact: true }).fill('90');
-  }
-  await page.getByRole('button', { name: 'Create the shop' }).click();
-
-  await expect(page.getByRole('heading', { name: 'Fixtures' })).toBeVisible(FIRST);
-  await expect(page.getByRole('button', { name: 'Place Owner counter', exact: true })).toBeVisible(FIRST);
-  await expect(page.getByRole('spinbutton', { name: 'Quantity of Owner counter', exact: true })).toBeVisible(FIRST);
+  const opened = app!.waitForEvent('window', { timeout: 60_000 });
+  await page.getByRole('button', { name: newShopLabel(), exact: true }).click();
+  const pascal = await opened;
+  await expect(pascal.locator('[data-testid="pascal-host"]')).toHaveAttribute('data-walls', '0', { timeout: 60_000 });
+  // The new product's row in the retail panel's products list, with an enabled Place button (all three sizes are known).
+  const place = pascal.locator('[data-testid="retail-products"] [data-product="owner-1"] button', { hasText: stringOf('retail.place') });
+  await expect(place).toBeEnabled({ timeout: 60_000 });
 });
+
+/** One English string by dotted key; throws, naming the key, when it does not exist (new keys are not written yet). */
+function stringOf(key: string): string {
+  type Tree = { [k: string]: string | Tree };
+  let node: string | Tree | undefined = JSON.parse(readFileSync(join(import.meta.dirname, '../../app/renderer/i18n/en.json'), 'utf8')) as Tree;
+  for (const part of key.split('.')) node = typeof node === 'object' ? node[part] : undefined;
+  if (typeof node !== 'string') throw new Error(`en.json has no ${key}`);
+  return node;
+}
+const newShopLabel = (): string => stringOf('start.newShop');

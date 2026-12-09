@@ -85,9 +85,9 @@ describe('every key the renderer uses exists in en.json', () => {
     }
   });
 
-  it('has the button that opens the project in Pascal, in both languages (plan step 4)', () => {
-    expect(typeof en.get('project.openInPascal')).toBe('string');
-    expect(typeof flatten(load('ar.json')).get('project.openInPascal')).toBe('string');
+  it('has the start-screen button that opens a new shop in Pascal, in both languages (plan step 4)', () => {
+    expect(typeof en.get('start.newShop')).toBe('string');
+    expect(typeof flatten(load('ar.json')).get('start.newShop')).toBe('string');
   });
 
   it('has the retail panel strings of the Pascal window, in both languages (plan step 4)', () => {
@@ -104,6 +104,15 @@ describe('every key the renderer uses exists in en.json', () => {
     }
     expect(placeholders(en.get('retail.applyOption') as string)).toEqual(['n']);
     expect(placeholders((ar.get('retail.applyOption') as string | undefined) ?? '')).toEqual(['n']);
+  });
+
+  it('has the open-walls finding text, in both languages, with the gap and the walls (principle 1)', () => {
+    const ar = flatten(load('ar.json'));
+    const key = 'retail.findings.retail_walls_open';
+    expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
+    expect(typeof ar.get(key), `ar.json has no ${key}`).toBe('string');
+    expect(placeholders((en.get(key) as string | undefined) ?? ''), `en ${key}`).toEqual(['gap', 'walls']);
+    expect(placeholders((ar.get(key) as string | undefined) ?? ''), `ar ${key}`).toEqual(['gap', 'walls']);
   });
 
   it('has the entrance and option-detail strings of the Pascal window, in both languages (plan step 4)', () => {
@@ -153,35 +162,8 @@ describe('every key the renderer uses exists in en.json', () => {
     const wanted = [
       ...roomCodes.map((c) => `problems.${c}`),
       ...['empty', 'not-a-number', 'unknown-unit', 'not-positive', 'too-large', 'use-a-point', 'out-of-range'].map((c) => `input.${c}`),
-      ...['too-few-walls', 'wall-length-not-positive', 'not-an-integer', 'corner-angle-out-of-range'].map((c) => `capture.${c}`),
-      ...['wall-very-short', 'wall-very-long', 'corner-very-sharp'].map((c) => `warnings.${c}`),
     ];
     for (const key of wanted) expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
   });
 
-  it('has a violations key for every rule, and for every variant of a rule that has them (M3-3)', () => {
-    const rules = [
-      'invalid-room', 'unknown-product', 'overlap', 'outside-room', 'column', 'blocked-door',
-      'window-blocked', 'wall-unit-not-on-wall', 'access-blocked', 'aisle-too-narrow', 'unreachable', 'main-aisle',
-    ];
-    const access = ['customer', 'staff'].flatMap((who) =>
-      ['front', 'back'].flatMap((side) => ['wall', 'column', 'fixture'].map((what) => `${who}-${side}-${what}`)),
-    );
-    const wanted = [
-      ...rules.map((r) => `violations.${r}.default`),
-      ...['door-swing', 'door-approach', 'entrance-clear', 'decompression'].map((d) => `violations.blocked-door.${d}`),
-      ...access.map((d) => `violations.access-blocked.${d}`),
-      ...['customer', 'staff'].map((d) => `violations.unreachable.${d}`),
-    ];
-    expect(access).toHaveLength(12);
-    for (const key of wanted) expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
-  });
-
-  it('has an unplaced.reasons key for every reason code of the layout engine (M3-6)', () => {
-    const types = readFileSync(join(ROOT, 'src/layout/types.ts'), 'utf8');
-    const union = /export type ReasonCode =([^;]*);/.exec(types)?.[1] ?? '';
-    const codes = [...union.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]!);
-    expect(codes).toHaveLength(16);
-    for (const code of codes) expect(typeof en.get(`unplaced.reasons.${code}`), `en.json has no unplaced.reasons.${code}`).toBe('string');
-  });
 });

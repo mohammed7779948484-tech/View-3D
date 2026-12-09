@@ -86,6 +86,8 @@ export default defineConfig({
         { find: 'next/dist/shared/lib/image-config', replacement: shim('image-config.ts') },
         { find: 'next/dist/shared/lib/match-remote-pattern', replacement: shim('match-remote-pattern.ts') },
         { find: 'next/image', replacement: shim('next-image.tsx') },
+        // Pascal's floor-plan PDF export: the real blob-stream needs Node's stream and util (see the shim).
+        { find: /^blob-stream$/, replacement: shim('blob-stream.ts') },
       ],
       // One copy each: two copies of React, three or Pascal's stores would split their state.
       dedupe: ['react', 'react-dom', 'three', '@react-three/fiber', '@react-three/drei', 'zustand', '@iconify/react'],

@@ -22,9 +22,14 @@ Target (Pascal-First, `decisions/0009`, `plans/pascal-first-plan.md`):
 Nothing keeps its own copy of the layout: findings, layout options, plans, BOM and exports are
 derived from the scene and the snapshots each time.
 
-**Transition.** Sections 2 to 9 describe the code as it is today: the legacy integer-micrometre
-design document with `editor-2d` and `view-3d`. They stay valid until each part is retired by a
-gate of the plan; every retirement updates this file and `test/architecture` in the same change.
+**Transition.** The legacy editors are retired (plan step 4, owner 2026-12-09): `editor-2d`,
+`view-3d`, `state`, the project screen and `src/capture` are gone, and every room is drawn and
+edited in Pascal's window. The integer-micrometre design document (`src/core`) stays as the legacy
+project file format (imported by `importLegacyDocument`) and as the layout engine's input.
+`src/geometry` and `src/rules` stay only as the layout search's own validity check, its fast
+pre-filter (NOTES question 23, option a): nothing else judges a layout with them; Pascal's checks
+and Usage Field decide every finished option and every live edit. Sections 2 to 9 below still
+describe those kept parts.
 Where they conflict with 0009 for new code, 0009 wins: new retail logic goes in `src/retail/`
 (imports `@pascal-app/core` public subpaths, `src/catalog`, `src/rules/config.ts`; no React, no
 Electron), its UI in `app/renderer/pascal/`.
@@ -39,13 +44,12 @@ from the folder's index, not from files inside another folder.
 | `src/core` | Units and the design-document schema | `toUm`, `fromUm`, `formatLength`, `DesignDocumentSchema`, `parseDesignDocument`, `migrate`, types `DesignDocument`, `Room`, `Opening`, `Product`, `Variant`, `Placement` |
 | `src/geometry` | Exact 2D geometry on integer micrometres | `cross`, `orientation`, `area2`, `pointInPolygon`, `validateRoomOutline`, `wallSegments`, `rectCorners`, `rectsOverlap`, `rectInsidePolygon`, `rectIntersectsPolygon`, `minClearance`, `openingSegment`, `doorSwingZone`, `insetPolygon`, `offsetPolygon`, `unionPolygons`, `differencePolygons`, `intersectPolygons` |
 | `src/catalog` | The real product list, the owner's catalog file and its edits | `seedProducts`, `findProduct`, `isPlaceable`, `seedCatalog`, `parseCatalog`, `serializeCatalog`, `ownerProduct`, `addProduct`, `updateProduct`, `removeProduct`, `confirmProduct` |
-| `src/rules` | Planning numbers, every validity rule, and turning or snapping a fixture by hand | `defaultConfig`, `configSources`, `validateRoom`, `normalizeOutline`, `keepClearZones`, `accessZones`, `validateLayout`, `walkingViolations`, `snapToWall`, `quarterTurn` |
+| `src/rules` | Planning numbers, and the layout search's validity rules (its pre-filter; Pascal judges the result) | `defaultConfig`, `configSources`, `validateRoom`, `normalizeOutline`, `keepClearZones`, `accessZones`, `validateLayout`, `walkingViolations` |
 | `src/layout` | Automatic layout | `autoLayout`, `describeObstacles`, types `LayoutRequest`, `LayoutOption`, `LayoutResult` |
 | `src/render-svg` | The 2D plan as SVG; PNG export | `renderPlanSvg` (portable), `svgToPng` in `png.ts` (Node only) |
 | `src/import-scan` | Room scans: one adapter per scan app (RoomTrace JSON v2), shared normalization | `importRoomTrace`, `readRoomTrace`, `normalizeScan` |
 | `src/model-contract` | The model contract for product 3D files (`docs/MODEL_CONTRACT.md`) | `validateModel`, types `ModelProblem`, `ModelResult` |
 | `src/retail` | The retail extension of Pascal (0009): product snapshots and revisions, fixtures as Pascal `ItemNode`s | `productRevision`, `snapshotProduct`, `fixtureNode`, `fixtureRefOf`, `fixtureSizeProblem`, types `ProductSnapshot`, `FixtureRef` |
-| `src/capture` | A room typed wall by wall and its checks | `wallsToOutline`, `outlineToWalls`, `checkClosure`, `checkDiagonal`, `suspectsMatchingDiagonal`, `sanityWarnings` |
 
 ## 3. Dependency direction
 
@@ -58,7 +62,6 @@ catalog     -> core
 rules       -> core, geometry
 layout      -> core, geometry, rules
 render-svg  -> core, geometry
-capture     -> core, geometry, rules
 import-scan -> core, geometry, rules
 model-contract -> core
 retail      -> core, catalog, rules, layout, import-scan   (and @pascal-app/core public subpaths; layout = the retail search kept by gate G9)
@@ -67,7 +70,7 @@ retail      -> core, catalog, rules, layout, import-scan   (and @pascal-app/core
 - Nothing under `src/` imports from `test/`.
 - `clipper2-ts` is imported only by `src/geometry/clip.ts`; `@resvg/resvg-js` only by
   `src/render-svg/png.ts`. A wrapped library has one importer so it can be replaced in one place.
-- `core`, `geometry`, `catalog`, `rules`, `layout`, `capture`, `import-scan`, `model-contract` and `retail` are portable: no Node built-ins and no
+- `core`, `geometry`, `catalog`, `rules`, `layout`, `import-scan`, `model-contract` and `retail` are portable: no Node built-ins and no
   DOM. They must run unchanged in a browser, a Web Worker and Node.
 - `rules` does not import `catalog`: rules work on the products embedded in the document.
 
@@ -152,8 +155,7 @@ used as sort keys in whole millimetres, so a sub-micrometre difference never dec
 Decided in outline (owner, 2026-11-11, `decisions/0007-local-electron-desktop-app.md`); details
 in `plans/pascal-first-plan.md`. Built so far: `app/main` (the window, locked down; dialogs and file
 access in `project-files.ts`), `app/preload` (the bridge), `app/shared` (types only: the bridge's
-requests and results) and `app/renderer` (`state/`, `storage/`, `i18n/`, the start and project
-screens; `components/ui/` holds the shadcn/ui components, `lib/utils.ts` their `cn()` helper, and
+requests and results) and `app/renderer` (`storage/`, `i18n/`, the start screen, Pascal's window in `pascal/`; `components/ui/` holds the shadcn/ui components, `lib/utils.ts` their `cn()` helper, and
 `globals.css` the Tailwind theme; renderer code imports them as `@/...`). The rest below is still planned.
 
 V1 is a laptop-only, fully local **Electron** desktop app (electron-vite + electron-builder).
@@ -170,27 +172,24 @@ app/                          the desktop app                         imports ->
                               pascal.ts: Pascal's window's own bridge, window.view3dPascal = loadCatalog, loadProject
                               (with the main window's language), saveScene, saveQuotePdf (printToPDF in a hidden, script-less window)
   shared/                     types only, imported by main, preload and renderer
-  renderer/                   the UI (React)
-    state/                    the open document + undo history (the only mutable copy); placement-commands.ts:
-                              every fixture edit as one recipe, called by both the 2D plan and the 3D view
-    editor-2d/                plan editor (room capture, manual layout)
-    view-3d/                  3D view of the same document: units.ts is the only µm -> metre conversion;
-                              boxes.ts derives the boxes from the document; scene-probe.tsx reads them
-                              back from the scene graph for tests (window.__view3dScene)
-    diagnostics/              the owner's one-click 3D speed test (M3)
+  renderer/                   the main window (React): the start screen only. New shop, Open a project (a saved
+                              scene or a legacy design document) and Import a shop scan (made a Pascal scene by
+                              src/retail sceneFromScan) all open Pascal's window; the catalog and diagnostics stay here
+    start/                    scan-review.tsx: "Check the scan" before a scanned shop opens in Pascal
+    diagnostics/              the owner's one-click speed tests: Pascal's 3D view with 60 fixtures (speed-scene.ts,
+                              measured by pascal/speed-meter.tsx) and the layout in its worker
     worker/                   runs src/layout off the UI thread: layout.worker.ts answers with the JSON
                               text, so the page gets autoLayout's exact bytes; run-layout.ts starts and cancels a run
     catalog/                  the owner's catalog screen and product form (M3); the file itself is
                               read and written by app/main/catalog-file.ts
     storage/  i18n/           project files (via preload), Arabic/English
-    pascal/                   Pascal's editor (decisions/0008, phase 1): its own page (index.html, own CSP) in its
-                              own window, served as view3d://app/pascal/index.html; English only; no preload. Its
-                              assets are local: public/ (Pascal's icons and sounds; no textures, decisions/0008) and
-                              decoders/draco (copied from three at build). webgpu-gate.ts asks for what Pascal needs. shims/ replace next/image; pascal-editor.d.ts gives tsc the
-                              editor's types. Stays beside editor-2d and view-3d until phase 5
+    pascal/                   Pascal's editor: the app's only editor (decisions/0008, 0009), its own page (index.html,
+                              own CSP) in its own window, served as view3d://app/pascal/index.html. Its assets are local:
+                              public/ (Pascal's icons and sounds; no textures, decisions/0008) and decoders/draco
+                              (copied from three at build). host.tsx loads the project, retail-panel.tsx is our retail
+                              panel, snap-on-drop.ts settles dropped wall units, webgpu-gate.ts asks for what Pascal
+                              needs. shims/ replace next/image; pascal-editor.d.ts gives tsc the editor's types
 src/                          the engine (this document)              never imports app/
-  capture/        (M2)        wall-by-wall entry, closure and diagonal checks   -> core, geometry, rules
-                              (rules for its tolerances in src/rules/config.ts)
   import-scan/    (M2)        one adapter per scan app -> one scan model -> shared normalization
                               -> core, geometry, rules
   export-bom/     (M4)        bill of materials and quote                       -> core
@@ -211,9 +210,10 @@ src/                          the engine (this document)              never impo
 - Build: `electron.vite.config.ts` (main and renderer into `out/`); packaging:
   `electron-builder.yml` (unsigned NSIS, fuses). Type checking: `tsconfig.node.json` (main and
   tool configs) and `tsconfig.web.json` (renderer, DOM and JSX), run by `pnpm typecheck`.
-- The app holds one document in memory and replaces it on every edit; views read it.
-- `validateLayout` runs on every edit (36 ms for 40 fixtures today); `autoLayout` runs in a
-  worker (`decisions/0006-engine-speed-and-worker.md`).
+- Pascal's scene store (`useScene`, with its undo history) is the only editable copy; the retail
+  panel derives findings, options and the quote from it on every change.
+- `validateLayout` runs only inside the layout search (its pre-filter); `autoLayout` runs in a
+  worker for the diagnostics speed test (`decisions/0006-engine-speed-and-worker.md`).
 - The planned `src/` folders above are portable like the rest of `src/`. Each one's import arrow is
   added to section 3 and to `test/architecture/imports.test.ts` in the issue that creates it.
 - PDF: the sheet content is portable (`src/export-sheet`); only the final `printToPDF` step lives

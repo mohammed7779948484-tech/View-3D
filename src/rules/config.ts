@@ -24,6 +24,8 @@ export type PlanningConfig = {
   wallSnapMaxGapUm: number;
   /** How far from a wall a unit may be and still be snapped onto it. */
   wallSnapDistanceUm: number;
+  /** Two wall ends at most this far apart meet (the walls close); a larger gap is a finding. */
+  wallClosureToleranceUm: number;
   /** Depth of the band in front of a window where tall units are not allowed. */
   windowBandDepthUm: number;
   /** Narrowest passage staff need to get behind the counter. */
@@ -42,6 +44,7 @@ export const defaultConfig: PlanningConfig = {
   entranceDecompressionShare: 1 / 3,
   wallSnapMaxGapUm: 2,
   wallSnapDistanceUm: toUm(300, 'mm'),
+  wallClosureToleranceUm: toUm(10, 'mm'),
   windowBandDepthUm: toUm(600, 'mm'),
   staffPassageUm: toUm(600, 'mm'),
   aisleToleranceUm: 100,
@@ -57,45 +60,13 @@ export const configSources: Record<keyof PlanningConfig, string> = {
   entranceDecompressionShare: 'Owner decision 2026-11-10: one third of the shop depth when that is less than 3 m.',
   wallSnapMaxGapUm: 'Our own rule: flush means within the geometry contact tolerance (2 um).',
   wallSnapDistanceUm: 'Our own rule for manual editing; to be tuned with the owner.',
+  wallClosureToleranceUm: 'Our own first guess, the closure tolerance of the retired wall table (10 mm); owner to confirm (docs/NOTES.md).',
   windowBandDepthUm: 'Our own rule; no published number found.',
   staffPassageUm: 'Our own rule; no published number found.',
   aisleToleranceUm: 'Our own rule: 0.1 mm, far below the 1 mm accuracy tolerance.',
 };
 
-/** Checks on a room typed wall by wall (src/capture). */
-export type CaptureConfig = {
-  /** The walls close when the last one ends at most this far from the start. */
-  closureToleranceUm: number;
-  /** ... and the corner angles add up to (n - 2) x 180 degrees within this. */
-  angleSumToleranceUdeg: number;
-  /** A measured diagonal agrees with the drawing when it differs by at most this. */
-  diagonalToleranceUm: number;
-  /** A wall shorter than this is probably a typing mistake. */
-  shortWallUm: number;
-  /** A wall longer than this is probably a typing mistake. */
-  longWallUm: number;
-  /** A corner sharper than this (or this close to 360 degrees) is probably a typing mistake. */
-  sharpCornerUdeg: number;
-};
-
-export const captureConfig: CaptureConfig = {
-  closureToleranceUm: toUm(10, 'mm'),
-  angleSumToleranceUdeg: 500_000,
-  diagonalToleranceUm: toUm(20, 'mm'),
-  shortWallUm: toUm(100, 'mm'),
-  longWallUm: toUm(30, 'm'),
-  sharpCornerUdeg: 15_000_000,
-};
-
 const FIRST_GUESS = 'Our own first guess, owner to confirm (docs/NOTES.md, open questions).';
-export const captureConfigSources: Record<keyof CaptureConfig, string> = {
-  closureToleranceUm: `${FIRST_GUESS} 10 mm.`,
-  angleSumToleranceUdeg: `${FIRST_GUESS} 0.5 degrees.`,
-  diagonalToleranceUm: `${FIRST_GUESS} 20 mm.`,
-  shortWallUm: `${FIRST_GUESS} 100 mm.`,
-  longWallUm: `${FIRST_GUESS} 30 m.`,
-  sharpCornerUdeg: `${FIRST_GUESS} 15 degrees.`,
-};
 
 /** Turning a room scan into a room (src/import-scan). */
 export type ScanConfig = {
