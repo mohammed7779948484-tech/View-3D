@@ -204,19 +204,27 @@ test('no error in the Pascal page or its workers', async () => {
   expect(logErrors, context).toEqual([]);
 });
 
-test('without WebGPU: a clear message, and the 2D editor stays', async () => {
-  const strings = english();
+test('without WebGPU: New shop shows the clear message and the start screen stays', async () => {
+  // Strings read here by key so that a missing key fails with its name (start.newShop is new).
+  const text = (key: string): string => {
+    type Tree = { [k: string]: string | Tree };
+    let node: string | Tree | undefined = JSON.parse(readFileSync(EN, 'utf8')) as Tree;
+    for (const part of key.split('.')) node = typeof node === 'object' ? node[part] : undefined;
+    if (typeof node !== 'string') throw new Error(`en.json has no ${key}`);
+    return node;
+  };
   // webgl false passes --disable-gpu --disable-software-rasterizer: requestAdapter() then returns null.
   const launched = await launchApp({ webgl: false });
   app = launched.app;
   const page = launched.page;
 
-  await page.getByRole('button', { name: strings.start.pascal, exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText(strings.pascal.noWebGpu);
+  await page.getByRole('button', { name: text('start.newShop'), exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText(text('pascal.noWebGpu'));
   const extra = await app.waitForEvent('window', { timeout: 2_000 }).catch(() => null);
   expect(extra).toBeNull();
   expect(app.windows().length).toBe(1);
-
-  await page.getByRole('button', { name: strings.start.typeWalls, exact: true }).click();
-  await expect(page.getByRole('heading', { name: strings.walls.title, exact: true })).toBeVisible({ timeout: 5_000 });
+  // The start screen stays: its buttons are still there, and no 2D editor opened.
+  await expect(page.getByRole('button', { name: text('start.newShop'), exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: text('start.open'), exact: true })).toBeVisible();
+  await expect(page.locator('svg[aria-label="Plan"]')).toHaveCount(0);
 });

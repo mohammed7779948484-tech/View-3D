@@ -111,18 +111,6 @@ test('the Pascal window has only the narrow bridge', async () => {
   expect(prefs).toMatchObject({ contextIsolation: true, nodeIntegration: false, sandbox: true });
 });
 
-test('without a project the start-screen button still opens the L-shaped test shop', async () => {
-  test.setTimeout(150_000);
-  const launched = await launchApp({ webgpu: true });
-  app = launched.app;
-  const opened = app.waitForEvent('window', { timeout: SLOW });
-  await launched.page.getByRole('button', { name: 'Pascal editor (preview)', exact: true }).click();
-  const pascal = await opened;
-  const host = pascal.locator('[data-testid="pascal-host"]');
-  await expect(host).toHaveAttribute('data-walls', '6', { timeout: SLOW });
-  await expect(host).toHaveAttribute('data-fixtures', '0');
-});
-
 test('the save button writes the scene, and that file opens again as is', async () => {
   test.setTimeout(240_000);
   const launched = await launchApp({ webgpu: true });

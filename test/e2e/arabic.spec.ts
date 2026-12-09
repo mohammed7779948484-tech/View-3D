@@ -86,14 +86,14 @@ test('the language box switches the page between English left to right and Arabi
   await expect(html(page)).toHaveAttribute('lang', 'ar');
   await expect(html(page)).toHaveAttribute('dir', 'rtl');
   await expect(languageBox(page, 'اللغة')).toBeVisible();
-  for (const key of ['start.typeWalls', 'start.draw', 'start.open']) {
+  for (const key of ['start.newShop', 'start.open', 'start.importScan', 'start.catalog']) {
     await expect(page.getByRole('button', { name: ar(key), exact: true })).toBeVisible();
   }
 
   await languageBox(page, 'اللغة').selectOption({ label: 'English' });
   await expect(html(page)).toHaveAttribute('lang', 'en');
   await expect(html(page)).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('button', { name: 'Type the walls', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New shop', exact: true })).toBeVisible();
 });
 
 test('the page is mirrored around the plan, the plan itself is not', async () => {
