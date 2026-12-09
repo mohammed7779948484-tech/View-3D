@@ -106,6 +106,15 @@ describe('every key the renderer uses exists in en.json', () => {
     expect(placeholders((ar.get('retail.applyOption') as string | undefined) ?? '')).toEqual(['n']);
   });
 
+  it('has the open-walls finding text, in both languages, with the gap and the walls (principle 1)', () => {
+    const ar = flatten(load('ar.json'));
+    const key = 'retail.findings.retail_walls_open';
+    expect(typeof en.get(key), `en.json has no ${key}`).toBe('string');
+    expect(typeof ar.get(key), `ar.json has no ${key}`).toBe('string');
+    expect(placeholders((en.get(key) as string | undefined) ?? ''), `en ${key}`).toEqual(['gap', 'walls']);
+    expect(placeholders((ar.get(key) as string | undefined) ?? ''), `ar ${key}`).toEqual(['gap', 'walls']);
+  });
+
   it('has the entrance and option-detail strings of the Pascal window, in both languages (plan step 4)', () => {
     const ar = flatten(load('ar.json'));
     const wanted: Record<string, string[]> = {
