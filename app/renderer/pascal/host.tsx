@@ -47,6 +47,10 @@ registerRetailChecks(() => projectSnapshots(useScene.getState().nodes as unknown
 // Wall units dropped by hand go flush on their wall, inside the drop's undo step (owner, 2026-12-09).
 watchDrops(useInteractionScope, () => getMovingNode());
 
+// Pascal's own Settings panel (units, theme and the Export section: floor-plan PDF, GLB and other model files).
+// The v2 layout shows it only for a host tab with id 'settings'; Pascal renders the panel itself.
+const SIDEBAR_TABS = [{ id: 'settings', label: 'Settings', component: () => null }];
+
 export function PascalHost() {
   const [gpu, setGpu] = useState<GpuState>('checking');
   const nodes = useScene((state) => state.nodes) as unknown as Nodes;
@@ -85,7 +89,7 @@ export function PascalHost() {
         </button>
       )}
       {gpu === 'ready' && <RetailPanel products={products} />}
-      {gpu === 'ready' && <Editor layoutVersion="v2" projectId="view3d-project" projectName="View-3D project" onLoad={loadProject} />}
+      {gpu === 'ready' && <Editor sidebarTabs={SIDEBAR_TABS} layoutVersion="v2" projectId="view3d-project" projectName="View-3D project" onLoad={loadProject} />}
       {gpu === 'missing' && (
         <p role="alert" style={{ color: '#fafafa', padding: 24 }}>
           Pascal's editor needs WebGPU, which this computer does not offer. Close this window.

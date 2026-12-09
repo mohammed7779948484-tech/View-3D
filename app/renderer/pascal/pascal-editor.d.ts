@@ -21,6 +21,8 @@ export type EditorProps = {
   projectName?: string | null;
   onLoad?: () => Promise<SceneGraph | null>;
   onSave?: (scene: SceneGraph, options?: { keepalive?: boolean }) => Promise<void>;
+  /** Host tabs of the sidebar (`SidebarTab & { component }`); id 'settings' shows Pascal's Settings panel. */
+  sidebarTabs?: { id: string; label: string; component: ComponentType }[];
 };
 
 export declare const Editor: ComponentType<EditorProps>;

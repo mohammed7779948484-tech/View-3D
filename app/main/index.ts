@@ -230,6 +230,15 @@ void app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   // One listener only (Electron keeps the last): remote requests and files outside the page's folder are refused.
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => callback({ cancel: !allowedRequest(details.url) }));
+  // Pascal's exports (floor-plan PDF, model files, screenshots) are browser downloads of blob URLs: each one asks
+  // where to save with the native dialog; cancelling it cancels the download. Nothing is saved without asking.
+  session.defaultSession.on('will-download', (_event, item, contents) => {
+    const owner = BrowserWindow.fromWebContents(contents);
+    const options = { defaultPath: item.getFilename() };
+    const path = owner === null ? dialog.showSaveDialogSync(options) : dialog.showSaveDialogSync(owner, options);
+    if (!path) return item.cancel();
+    item.setSavePath(path);
+  });
   // view3d://app/<path> serves only files inside the page's folder; anything else is "not found".
   protocol.handle(PASCAL_SCHEME, async (request) => {
     const file = pascalFilePath(request.url, RENDERER_DIR);
