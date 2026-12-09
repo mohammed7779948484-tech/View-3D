@@ -14,7 +14,7 @@ import { isAgentRefusal } from '@pascal-app/core/agent-tools';
 import shop from '../../app/renderer/pascal/l-shop.json';
 import { seedProducts } from '../../src/catalog/index';
 import type { Product } from '../../src/core/index';
-import { projectSnapshots, retailOperations } from '../../src/retail/index';
+import { projectSnapshots, retailOperations, snapOnDrop } from '../../src/retail/index';
 
 const LEVEL = 'level_klt5zj8qlh3s0bx3';
 const SITE = 'site_sgqqe7drm9fzwgnh';
@@ -268,5 +268,58 @@ describe('project snapshots', () => {
     catalog = catalog.map((p) => (p.id === SHOWCASE ? { ...p, priceCents: 1 } : p));
     expect(projectSnapshots(nodes())).toEqual(stored);
     expect(projectSnapshots(nodes())[0]!.product.priceCents).toBe(product(SHOWCASE).priceCents);
+  });
+});
+
+describe('snapOnDrop', () => {
+  // A drop is a direct node update (the editor's move tool). The unit's back must end flush on the wall face.
+  const drop = (id: string, data: object) => useScene.getState().updateNode(id as never, data as never);
+
+  it('a wall unit dropped at (5, 0.35): back 0.35 - 0.254 = 0.096 m from wall 1 face (z 0.05), snaps to z = 0.05 + 0.254 = 0.304, x 5, y 0, theta 0', () => {
+    const { id } = place(WALL_UNIT, 3, 0.4); // lands at z 0.304 (0.4 - 0.254 = 0.146, 0.096 from the face)
+    expect(id).toBe('item_fx1');
+    drop(id, { position: [5, 0, 0.35] });
+    const got = snapOnDrop(nodes(), id);
+    expect(got).not.toBeNull();
+    expect(got!.position[0]).toBeCloseTo(5, 9);
+    expect(got!.position[1]).toBe(0);
+    expect(got!.position[2]).toBeCloseTo(0.304, 9);
+    expect(got!.rotation[0]).toBe(0);
+    expect(got!.rotation[1]).toBeCloseTo(0, 9);
+    expect(got!.rotation[2]).toBe(0);
+  });
+
+  it('a wall unit dropped at (0.3, 4) turned 0: back 0.3 - 0.254 = 0.046 m from wall 6 face (face x 0.05, within 0.3): snaps to x = 0.304, z 4, theta pi/2', () => {
+    const { id } = place(WALL_UNIT, 3, 0.4);
+    drop(id, { position: [0.3, 0, 4], rotation: [0, 0, 0] });
+    const got = snapOnDrop(nodes(), id);
+    expect(got).not.toBeNull();
+    expect(got!.position[0]).toBeCloseTo(0.304, 9);
+    expect(got!.position[1]).toBe(0);
+    expect(got!.position[2]).toBeCloseTo(4, 9);
+    expect(got!.rotation[1]).toBeCloseTo(Math.PI / 2, 9);
+  });
+
+  it('a unit already flush (right after place_fixture, z 0.304 = 0.05 + 0.254) gives null', () => {
+    const { id } = place(WALL_UNIT, 3, 0.4);
+    expect(snapOnDrop(nodes(), id)).toBeNull();
+  });
+
+  it('a unit dropped at (5, 0, 3): back 3 - 0.254 = 2.746 m from wall 1 face, far beyond wallSnapDistanceUm (0.3 m) from every wall: null', () => {
+    const { id } = place(WALL_UNIT, 3, 0.4);
+    drop(id, { position: [5, 0, 3] });
+    expect(snapOnDrop(nodes(), id)).toBeNull();
+  });
+
+  it('a freestanding product next to a wall never snaps: null', () => {
+    const { id } = place(SHOWCASE, 3, 0.4);
+    drop(id, { position: [5, 0, 0.35] });
+    expect(snapOnDrop(nodes(), id)).toBeNull();
+  });
+
+  it('a wall id and a missing id give null', () => {
+    place(WALL_UNIT, 3, 0.4);
+    expect(snapOnDrop(nodes(), 'wall_lshop1')).toBeNull();
+    expect(snapOnDrop(nodes(), 'item_none')).toBeNull();
   });
 });

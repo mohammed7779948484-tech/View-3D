@@ -305,3 +305,38 @@ describe('stale proposals', () => {
     expect(refusalCode(() => apply(nodes, p, retailOperations(() => edited)))).toBe('stale_proposal');
   });
 });
+
+describe('retailLayout: every option judged by the Usage Field', () => {
+  // The legacy walking check stays as the search's fast pre-filter (owner answer to question 23); the findings
+  // that come with an option are those of the scene the option makes: retail checks, then the walking check.
+  const r = scenarios[0]!;
+  const nodes = emptyScene(r);
+  const judged = (option: any) => {
+    const after = applySceneChanges(nodes as never, option.changes) as Nodes;
+    const snaps = projectSnapshots(after as never);
+    return [...retailFindings(after as never, snaps), ...walkingFindings(after as never, snaps)];
+  };
+
+  it('every option carries findings equal to retailFindings then walkingFindings of the scene it makes', () => {
+    const out = layout(nodes, r);
+    expect(out.ok).toBe(true);
+    expect(out.options.length).toBeGreaterThan(0);
+    for (const option of out.options) {
+      // `findings` is missing today: undefined is not the array of findings worked out by the two checks.
+      expect(Array.isArray(option.findings), 'option.findings is an array').toBe(true);
+      expect(option.findings).toEqual(judged(option));
+      for (const f of option.findings) {
+        expect(typeof f.type).toBe('string');
+        expect(Array.isArray(f.nodeIds)).toBe(true);
+        expect(typeof f.message).toBe('string');
+      }
+    }
+  }, 180_000);
+
+  it('findings are deterministic: two runs give identical JSON', () => {
+    const a = layout(nodes, r).options.map((o: any) => o.findings);
+    const b = layout(nodes, r).options.map((o: any) => o.findings);
+    expect(a.every((f: unknown) => Array.isArray(f))).toBe(true);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  }, 180_000);
+});
