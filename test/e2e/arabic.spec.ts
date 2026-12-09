@@ -114,6 +114,9 @@ for (const lang of ['en', 'ar'] as const) {
     await expect(languageBox(page, 'Language')).toBeVisible(FIRST);
     const shot = async (name: string) => {
       const path = join(dir, `${lang}-${name}.png`);
+      // Right after launch the window may not have drawn a frame yet, and Chromium then cannot capture
+      // one (CI, Ubuntu: "Unable to capture screenshot" on the English start screen). Wait for two frames.
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
       await page.screenshot({ path });
       expect(existsSync(path) && statSync(path).size > 0, `${path} was not written`).toBe(true);
     };
