@@ -537,6 +537,7 @@
     "noDoors": "No door yet: add one with Pascal's door tool.",
     "doorsTitle": "Doors",
     "score": "Score {{score}}",
+    "optionFindings": "Findings: {{count}}",
     "unplaced": "{{name}} × {{quantity}} not placed",
     "quote": {
       "title": "Quote",

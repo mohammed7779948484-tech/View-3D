@@ -25,5 +25,13 @@ export type EditorProps = {
 
 export declare const Editor: ComponentType<EditorProps>;
 
+/** `packages/editor/src/store/use-interaction-scope.ts` in 1.1.6: the zustand store of the current gesture. */
+export declare const useInteractionScope: {
+  getState(): unknown;
+  subscribe(listener: (state: unknown, prev: unknown) => void): () => void;
+};
+/** The node being placed or moved now (same file), or null. */
+export declare function getMovingNode(): { id: string } | null;
+
 /** `@pascal-app/editor/locales`. */
 export declare function registerBundledLocales(): void;

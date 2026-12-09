@@ -7,7 +7,7 @@ export { fixtureFootprint, registerRetailChecks, retailFindings } from './checks
 export type { RetailFinding, RetailFindingType } from './checks';
 export { fixtureAccessZones, walkingFindings } from './walking';
 export type { AccessZone, WalkingFinding, WalkingFindingType } from './walking';
-export { projectSnapshots, retailOperations } from './operations';
+export { projectSnapshots, retailOperations, snapOnDrop } from './operations';
 export type { RetailOperations } from './operations';
 export { importLegacyDocument } from './legacy-import';
 export type { ImportWarning, UnplacedFixture } from './legacy-import';

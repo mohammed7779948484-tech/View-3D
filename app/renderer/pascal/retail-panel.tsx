@@ -219,11 +219,12 @@ export function RetailPanel({ products }: { products: readonly Product[] }) {
         </button>
         <ol>
           {proposal?.options.map((option) => (
-            <li key={option.rank} data-option={option.rank}>
+            <li key={option.rank} data-option={option.rank} data-findings={option.findings.length}>
               <button type="button" onClick={() => applyOption(option)}>
                 {t('retail.applyOption', { n: option.rank })}
               </button>{' '}
-              <span>{t('retail.score', { score: Math.round(option.score) })}</span>
+              <span>{t('retail.score', { score: Math.round(option.score) })}</span>{' '}
+              <span>{t('retail.optionFindings', { count: option.findings.length })}</span>
               {option.unplaced.map((u) => (
                 <div key={`${u.productId}/${u.variantId}`}>{t('retail.unplaced', { name: u.name, quantity: u.quantity })}</div>
               ))}

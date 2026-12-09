@@ -125,6 +125,15 @@ each answer is Claude's, with the evidence, and the owner can overrule any of th
   using all 6 parts of the floor goes ahead of the one using 4; benchmark: an option using all 9
   parts enters at 3). Measured by comparing every option's placements before and after.
 
+Answered on 2026-12-09 (relayed by the planning session):
+- 23: option (a). The legacy walking check stays inside the layout search as its fast pre-filter;
+  Pascal's Usage Field (with the retail checks) is the verdict on every finished option (each option
+  now carries `findings`, shown as a count in the layout list) and on every live edit. Every other
+  part of the legacy geometry (`src/geometry`, `src/rules`) goes once its replacement is verified.
+- Wall units snap on release: a wall unit dropped by hand in Pascal's editor goes flush on the
+  nearest wall within 300 mm, in the drop's undo step; warnings while dragging stay as they are.
+  Then the legacy editors are retired. No MCP loopback port (not approved).
+
 Answered on 2026-11-11 (Milestone 2 detail plan): order 1, 2, 3, 4, 5, 8, 10, 6, 7, 9, 11; strings
 through t() from issue 1; closure check gives the smallest suspect set; document null until a room
 exists; unknown scan sill stays pending; JSON scan adapter only (DXF waits for a sample); room checks
@@ -249,3 +258,4 @@ auto-update and a signed installer (costs money: owner's yes); scanning inside o
   - Licences above are unverified until read from each repository's LICENSE file; nothing from them is in the code.
 - 2026-12-02 Gate G9, MiniZinc spike (time-boxed, suggested in review): WebAssembly Gecode runs offline in a Chromium worker; a naive 2D retail packing found 3 of 8 fixtures in 60 s (no optimum). Not adopted; dependency removed. Revisit with a row-based model only if the owner wants a solver-based layout.
 - 2026-12-03 Question 23 for the owner (layout engine, 0009 "no exception"): the automatic layout checks walking for every candidate group it accepts (153 to 683 checks per layout, whole layout 0.1 to 0.6 s). Pascal's Usage Field takes 0.1 to 0.25 s per check, so moving that check onto it makes a layout take about 15 s to 3 min. Choices: (a) keep the legacy walking check inside the search as a fast pre-filter, with Pascal's Usage Field deciding every finished option and every live edit (two walking calculations, one authoritative); (b) Usage Field only, accepting the slow layout; (c) Usage Field only per finished option with repair, accepting fewer fixtures than today. Claude recommends (a). Evidence: `docs/plans/pascal-first-plan.md` G4 row.
+- 2026-12-09 Owner answers to question 23 (option a) and wall-unit snapping (on release). Each layout option now carries Pascal's findings on the scene it makes (retail checks + Usage Field walking); a wall unit dropped in Pascal's editor settles flush on its wall inside the drop's undo step (`settleDrop`, history paused so undo goes back to before the drop and redo gives the snapped pose). Pascal 1.1.6 keeps the moving node in `useInteractionScope`, not `useEditor`; `movable.resolvePosition` was not used because it moves only the position (a wall unit must also turn) and runs during the drag too.

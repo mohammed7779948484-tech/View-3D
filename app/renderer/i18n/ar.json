@@ -537,6 +537,7 @@
     "noDoors": "لا يوجد باب بعد: أضف باباً بأداة الباب في Pascal.",
     "doorsTitle": "الأبواب",
     "score": "النتيجة {{score}}",
+    "optionFindings": "الملاحظات: {{count}}",
     "unplaced": "{{name}} × {{quantity}} لم يوضع",
     "quote": {
       "title": "عرض السعر",

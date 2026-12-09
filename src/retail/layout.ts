@@ -7,6 +7,7 @@
  * revisions it uses: `apply_layout` refuses it as stale when any of them changed.
  */
 import type { AnyNode } from '@pascal-app/core';
+import { applySceneChanges } from '@pascal-app/core/agent-operations';
 import type { SceneChanges } from '@pascal-app/core/agent-operations';
 import { usageShapes } from '@pascal-app/core/usage-field';
 import type { Opening, Point, Product, Room } from '../core/index';
@@ -14,10 +15,15 @@ import { autoLayout } from '../layout/index';
 import type { Unplaced } from '../layout/index';
 import { defaultConfig } from '../rules/index';
 import type { PlanningConfig } from '../rules/index';
+import { retailFindings } from './checks';
+import type { RetailFinding } from './checks';
 import { fixtureRefOf } from './fixture-node';
 import { fixtureFromPlacement } from './legacy-import';
 import { productRevision, snapshotProduct } from './product-snapshot';
 import type { ProductSnapshot } from './product-snapshot';
+import { projectSnapshots } from './operations';
+import { walkingFindings } from './walking';
+import type { WalkingFinding } from './walking';
 
 type Nodes = Record<string, AnyNode>;
 type Vec = [number, number];
@@ -156,7 +162,12 @@ export function layoutKey(nodes: Nodes, items: readonly LayoutItemRef[], config:
   return productRevision({ geometry, items: [...items].sort((a, b) => (`${a.productId}/${a.variantId}` < `${b.productId}/${b.variantId}` ? -1 : 1)), config } as never);
 }
 
-export type LayoutProposal = { rank: number; score: number; changes: SceneChanges; unplaced: Unplaced[] };
+/**
+ * One layout option. The legacy search's walking check is only its fast pre-filter (owner, question 23,
+ * option a); `findings` are Pascal's verdict on the scene the option makes: the retail checks and the
+ * Usage Field walking check, as in every live edit.
+ */
+export type LayoutProposal = { rank: number; score: number; changes: SceneChanges; unplaced: Unplaced[]; findings: (RetailFinding | WalkingFinding)[] };
 /** Why the room has no option (legacy room checks: no entrance, broken outline...), as English sentences with codes. */
 export type RoomProblemNote = { code: string; message: string };
 
@@ -185,7 +196,8 @@ export function retailLayout(
     for (const placement of option.document.placements) {
       const snapshot = snapshots.find((s) => s.productId === placement.productId);
       const made = snapshot && fixtureFromPlacement(snapshot, placement);
-      if (made?.ok) created.push(made.node as AnyNode);
+      // The level as parent on the node too: an update must not clear the parent of a fixture an option keeps.
+      if (made?.ok) created.push({ ...made.node, parentId: level } as AnyNode);
     }
     const createdIds = new Set(created.map((c) => c.id));
     const changes: SceneChanges = {
@@ -199,7 +211,10 @@ export function retailLayout(
       const retail = (metadata.retail ?? {}) as Record<string, unknown>;
       changes.update = [...changes.update!, { id: site.id, data: { metadata: { ...metadata, retail: { ...retail, products: [...kept, ...missing] } } } as never }];
     }
-    return { rank: option.rank, score: option.score, changes, unplaced: option.unplaced };
+    const after = applySceneChanges(nodes as never, changes) as Nodes;
+    const snaps = projectSnapshots(after);
+    const findings = [...retailFindings(after, snaps, config), ...walkingFindings(after, snaps, config)];
+    return { rank: option.rank, score: option.score, changes, unplaced: option.unplaced, findings };
   });
   const roomProblems = (result.problems ?? []).map((p) => ({ code: String((p as { code?: unknown }).code ?? 'room'), message: String((p as { message?: unknown }).message ?? '') }));
   return { ok: true, key: layoutKey(nodes, items, config), options, roomProblems };

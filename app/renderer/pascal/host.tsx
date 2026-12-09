@@ -9,13 +9,14 @@ import type { Product } from '../../../src/core/index';
 import { i18n } from './i18n';
 import { RetailPanel } from './retail-panel';
 import { getSceneDocument, useScene } from '@pascal-app/core';
-import { Editor } from '@pascal-app/editor';
+import { Editor, getMovingNode, useInteractionScope } from '@pascal-app/editor';
 import type { SceneGraph } from '@pascal-app/editor';
 import { useViewer } from '@pascal-app/viewer';
 import { fixtureRefOf, projectSnapshots, registerRetailChecks, retailFindings } from '../../../src/retail/index';
 import type { PascalBridge } from '../../shared/project-api';
 import lShop from './l-shop.json';
 import { sceneFileText, sceneFromProjectText } from './project-scene';
+import { watchDrops } from './snap-on-drop';
 import { webGpuReady } from './webgpu-gate';
 import type { GpuLike } from './webgpu-gate';
 
@@ -45,6 +46,8 @@ async function loadProducts(): Promise<Product[]> {
 }
 
 registerRetailChecks(() => projectSnapshots(useScene.getState().nodes as unknown as Nodes));
+// Wall units dropped by hand go flush on their wall, inside the drop's undo step (owner, 2026-12-09).
+watchDrops(useInteractionScope, () => getMovingNode());
 
 export function PascalHost() {
   const [gpu, setGpu] = useState<GpuState>('checking');
